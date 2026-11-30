@@ -11,6 +11,9 @@
 <h3>Claude Workspace Manager</h3>
 
 <p><strong>Your Claude Code workspace on every device, under any account.</strong></p>
+
+<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="60" width="257"></a>
+
 <p>Every Claude Code session, memory, skill and MCP server on this machine,<br>synced peer-to-peer between your machines and independent of any login.</p>
 
 [![Latest release](https://img.shields.io/github/v/release/Mr-JoE1/cwm?sort=semver&display_name=tag&color=00c27a&label=release)](https://github.com/Mr-JoE1/cwm/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/Mr-JoE1/cwm/ci.yml?branch=main&label=CI&logo=github)](https://github.com/Mr-JoE1/cwm/actions/workflows/ci.yml?query=branch%3Amain) [![License: MIT](https://img.shields.io/github/license/Mr-JoE1/cwm?color=blue)](LICENSE) [![Go version](https://img.shields.io/github/go-mod/go-version/Mr-JoE1/cwm?logo=go&logoColor=white)](go.mod) [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555)](https://github.com/Mr-JoE1/cwm/wiki/Installation)
@@ -208,6 +211,23 @@ Details: [Privacy & Data](https://github.com/Mr-JoE1/cwm/wiki/Privacy-and-Data) 
 ## Contributing
 
 Bug reports, ideas, docs fixes and pull requests are welcome. For a bug, click **report a bug** in the dashboard: it copies the redacted debug report and opens the form (or run `cwm debug --copy`). Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Support
+
+cwm is built and maintained in spare time. If it keeps your Claude Code work in one place across your machines,
+you can [**buy me a coffee ☕**](https://buymeacoffee.com/mrjo3) — it funds the next release. Starring the repo
+and filing good bug reports helps just as much.
+
+<div align="center">
+<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54" width="231"></a>
+</div>
+
+## Credits
+
+- Designed &amp; developed by **Maher** ([@Mr-JoE1](https://github.com/Mr-JoE1)).
+- Desktop-app account research credits [claude-account-switcher](https://github.com/karthiknl0/claude-account-switcher) and [claude-swap](https://github.com/realiti4/claude-swap) (both MIT).
+- Dashboard font: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1).
+- Peer-to-peer sync by [Syncthing](https://syncthing.net/).
 
 ## License
 
