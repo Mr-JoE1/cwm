@@ -2,26 +2,183 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>cwm — install</title>
-<style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem;color:#1b1f24}
-pre{background:#f0f2f5;padding:.75rem 1rem;overflow-x:auto;border-radius:6px}
-a{color:#0b62d6}
-@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}pre{background:#161b22}a{color:#58a6ff}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>cwm — Claude Workspace Manager</title>
+<meta name="description" content="Your Claude Code workspace on every device, under any account. Sessions, memory, skills and MCP servers synced peer-to-peer between your own machines. Local-first, no telemetry, MIT.">
+<link rel="canonical" href="https://mr-joe1.github.io/cwm/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#05080d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cwm">
+<meta property="og:title" content="cwm — Claude Workspace Manager">
+<meta property="og:description" content="Your Claude Code workspace on every device, under any account.">
+<meta property="og:url" content="https://mr-joe1.github.io/cwm/">
+<meta property="og:image" content="https://mr-joe1.github.io/cwm/assets/img/cwm-social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="cwm — your Claude Code workspace on every device, under any account">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@MrJ0_3">
+<meta name="twitter:title" content="cwm — Claude Workspace Manager">
+<meta name="twitter:description" content="Your Claude Code workspace on every device, under any account.">
+<meta name="twitter:image" content="https://mr-joe1.github.io/cwm/assets/img/cwm-social-preview.png">
+<meta name="twitter:image:alt" content="cwm — your Claude Code workspace on every device, under any account">
+<link rel="icon" href="assets/img/cwm-favicon.ico" sizes="any">
+<link rel="icon" href="assets/img/cwm-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/cwm-icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/cwm-icon-192.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
-<h1>cwm — Claude Workspace Manager</h1>
-<p>Accounts, workspace and devices for Claude Code in one tool. Install per user — no sudo, no admin.
-The installer verifies the release's SHA-256 checksums, starts the dashboard agent at login and opens it.</p>
-<h2>Linux / macOS</h2>
-<pre>curl -fsSL https://mr-joe1.github.io/cwm/install.sh | sh</pre>
-<h2>Windows (PowerShell)</h2>
-<pre>irm https://mr-joe1.github.io/cwm/install.ps1 | iex</pre>
-<p>Options, manual downloads and uninstalling:
-<a href="https://github.com/Mr-JoE1/cwm#install">README</a> ·
-<a href="install.sh">install.sh</a> · <a href="install.ps1">install.ps1</a> ·
-<a href="https://github.com/Mr-JoE1/cwm/releases">releases</a></p>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="cwm home">
+      <picture>
+        <source srcset="assets/img/cwm-logo-on-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/cwm-logo-on-light.svg" alt="cwm" width="112" height="40">
+      </picture>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        <li><a href="#install">Install</a></li>
+        <li class="wide"><a href="#screens">Screens</a></li>
+        <li class="wide"><a href="https://github.com/Mr-JoE1/cwm/wiki">Docs</a></li>
+        <li><a href="https://github.com/Mr-JoE1/cwm">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="eyebrow">~/cwm <span class="dim">· Claude Workspace Manager</span></p>
+      <h1 id="hero-title">Your Claude Code workspace on every device, under any account.</h1>
+      <p class="lede">Every Claude Code session, memory, skill and MCP server, synced peer-to-peer between your own machines and independent of any login.</p>
+      <p class="cta">
+        <a class="btn btn-primary" href="#install">Install</a>
+        <a class="btn" href="https://github.com/Mr-JoE1/cwm">GitHub</a>
+      </p>
+      <figure class="film">
+        <video class="v-motion" autoplay muted loop playsinline controls preload="metadata" poster="assets/cwm-promo-poster.jpg" width="1920" height="1080" aria-label="cwm in 50 seconds: switch accounts, keep the conversation, same workspace on every machine">
+          <source src="assets/cwm-promo.webm" type="video/webm">
+          <source src="assets/cwm-promo.mp4" type="video/mp4">
+        </video>
+        <video class="v-still" muted loop playsinline controls preload="none" poster="assets/cwm-promo-poster.jpg" width="1920" height="1080" aria-label="cwm in 50 seconds (paused; press play)">
+          <source src="assets/cwm-promo.webm" type="video/webm">
+          <source src="assets/cwm-promo.mp4" type="video/mp4">
+        </video>
+        <figcaption>cwm in 50 seconds. Silent; every message is on screen.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <h2 id="why-title" class="problem">Claude Code ties your work to one folder, on one machine, under one login. <span class="accent">cwm makes the workspace the main thing.</span></h2>
+      <ul class="cards">
+        <li class="card">
+          <h3><span class="ico" aria-hidden="true">⇄</span> Any account</h3>
+          <p>Your logins live in a vault. <code>cwm account use</code> swaps the login and nothing else; <code>cwm run --account work</code> runs a second account of yours beside it, on the same sessions.</p>
+        </li>
+        <li class="card">
+          <h3><span class="ico" aria-hidden="true">⌘</span> Every device</h3>
+          <p>Sessions, memory, skills and MCP servers sync directly between your own machines with Syncthing. <code>cwm pair</code> sets it up, and Linux, Windows and macOS resume the same conversations. Credentials never sync.</p>
+        </li>
+        <li class="card">
+          <h3><span class="ico" aria-hidden="true">✓</span> Private</h3>
+          <p>Local-first, no telemetry, no analytics, nothing phones home. The dashboard listens on 127.0.0.1 behind a token. Open source under the MIT licence.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" class="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <p class="eyebrow">~/cwm/install</p>
+      <h2 id="install-title">Install in one line</h2>
+      <p>Per user, with no sudo and no admin rights. Every download is SHA-256-checked against the release's <code>checksums.txt</code>, and nothing is installed if the check fails. The installer runs <code>cwm init</code>, sets up autostart at login and opens the local dashboard.</p>
+      <div class="shells">
+        <div class="shell">
+          <h3 id="sh-unix">Linux / macOS</h3>
+          <pre aria-labelledby="sh-unix"><code>curl -fsSL https://mr-joe1.github.io/cwm/install.sh | sh</code></pre>
+        </div>
+        <div class="shell">
+          <h3 id="sh-win">Windows (PowerShell)</h3>
+          <pre aria-labelledby="sh-win"><code>irm https://mr-joe1.github.io/cwm/install.ps1 | iex</code></pre>
+        </div>
+      </div>
+      <details class="more">
+        <summary>Pin a version or uninstall</summary>
+        <div class="more-in">
+          <p><strong>Pin a release</strong> (default: latest):</p>
+          <pre><code>curl -fsSL https://mr-joe1.github.io/cwm/install.sh | sh -s -- --version vX.Y.Z</code></pre>
+          <pre><code>$env:CWM_VERSION = 'vX.Y.Z'; irm https://mr-joe1.github.io/cwm/install.ps1 | iex</code></pre>
+          <p><strong>Uninstall</strong> cwm, its autostart and PATH lines. Your workspace in <code>~/.cwm</code> is kept:</p>
+          <pre><code>curl -fsSL https://mr-joe1.github.io/cwm/install.sh | sh -s -- --uninstall</code></pre>
+          <pre><code>$env:CWM_UNINSTALL = '1'; irm https://mr-joe1.github.io/cwm/install.ps1 | iex</code></pre>
+          <p>Archives for every platform, <code>.deb</code>, checksums and upgrading: <a href="https://github.com/Mr-JoE1/cwm/wiki/Installation">Installation guide</a> · <a href="https://github.com/Mr-JoE1/cwm/releases">Releases</a> · <a href="install.sh">install.sh</a> · <a href="install.ps1">install.ps1</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="screens" class="screens" aria-labelledby="screens-title">
+    <div class="wrap">
+      <p class="eyebrow">~/cwm/dashboard</p>
+      <h2 id="screens-title">The dashboard</h2>
+      <p>The local web dashboard the installer opens, with a live status line, a Ctrl-K command palette, dark and light themes and a phone layout. Shown with demo data.</p>
+      <div class="shots">
+        <figure class="shot">
+          <picture>
+            <source srcset="assets/img/gui-home-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/gui-home-light.webp" alt="The Home tab: a status strip, the newest sessions with Resume, what needs attention with Copy and Run buttons" width="1040" height="650" loading="lazy" decoding="async">
+          </picture>
+          <figcaption><strong>Home.</strong> Where you left off, and what needs attention.</figcaption>
+        </figure>
+        <figure class="shot">
+          <picture>
+            <source srcset="assets/img/gui-sessions-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/gui-sessions-light.webp" alt="The Sessions tab: every session in the synced workspace, newest first, each with a Resume button" width="1040" height="650" loading="lazy" decoding="async">
+          </picture>
+          <figcaption><strong>Sessions.</strong> Every session, any account. Resume in a terminal, VS Code or the desktop app.</figcaption>
+        </figure>
+        <figure class="shot">
+          <picture>
+            <source srcset="assets/img/gui-health-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/gui-health-light.webp" alt="The Health tab: failed checks and warnings, each with the command that fixes it and a Run button" width="1040" height="650" loading="lazy" decoding="async">
+          </picture>
+          <figcaption><strong>Health.</strong> The same checks as <code>cwm doctor</code>, each with its fix.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="support" aria-labelledby="support-title">
+    <div class="wrap support-in">
+      <div>
+        <h2 id="support-title">Support cwm</h2>
+        <p>cwm is built and maintained in spare time. If it keeps your Claude Code work in one place across your machines, a coffee funds the next release. A star and a good bug report help just as much.</p>
+      </div>
+      <p class="support-links">
+        <a class="bmc" href="https://buymeacoffee.com/mrjo3"><img src="assets/img/bmc-button.png" alt="Buy me a coffee" width="218" height="61" loading="lazy" decoding="async"></a>
+        <a class="btn" href="https://github.com/Mr-JoE1/cwm/stargazers"><span aria-hidden="true">⭐</span> Star on GitHub</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>Made by <a href="https://github.com/Mr-JoE1">Maher</a> · <a href="https://x.com/MrJ0_3">X</a> · <a href="https://github.com/Mr-JoE1/cwm/blob/main/LICENSE">MIT licence</a></p>
+    <p class="fine">cwm is an unofficial community tool, not affiliated with or endorsed by Anthropic.</p>
+  </div>
+</footer>
 </body>
 </html>
