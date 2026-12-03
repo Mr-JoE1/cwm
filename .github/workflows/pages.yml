@@ -1,6 +1,7 @@
 name: Pages
 
-# Publishes the one-line installers (D29):
+# Publishes the landing page and the one-line installers (D29):
+#   https://mr-joe1.github.io/cwm/            (scripts/pages/index.html + assets/)
 #   https://mr-joe1.github.io/cwm/install.sh
 #   https://mr-joe1.github.io/cwm/install.ps1
 # One-time manual step: repo Settings → Pages → Source = "GitHub Actions".
@@ -37,7 +38,11 @@ jobs:
         run: |
           mkdir -p _site
           cp scripts/install.sh scripts/install.ps1 scripts/pages/index.html _site/
+          # Landing assets: CSS, JS, fonts, images and the promo video
+          # (assets/cwm-promo.{webm,mp4} + poster), all self-hosted.
+          cp -R scripts/pages/assets _site/assets
           touch _site/.nojekyll
+          test -s _site/install.sh && test -s _site/install.ps1 && test -s _site/assets/cwm-promo.mp4
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
