@@ -164,5 +164,7 @@ pre code { color: inherit; font-size: inherit; overflow-wrap: normal; white-spac
   .nav .wide { display: none; }
   .brand img { width: 90px; height: 32px; }
   .shell pre { padding-right: 18px; padding-bottom: 56px; font-size: 14px; }
+  /* Phones: show the whole one-liner (wrapped) instead of a sideways scroll; Copy copies the exact text. */
+  .shell pre code, .more-in pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .copy { top: auto; bottom: 10px; transform: none; }
 }
