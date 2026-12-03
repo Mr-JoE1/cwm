@@ -12,6 +12,9 @@ on:
       - "scripts/install.sh"
       - "scripts/install.ps1"
       - "scripts/pages/**"
+      - "docs/img/gui-home-*.png"
+      - "docs/img/gui-sessions-*.png"
+      - "docs/img/gui-health-*.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -41,6 +44,11 @@ jobs:
           # Landing assets: CSS, JS, fonts, images and the promo video
           # (assets/cwm-promo.{webm,mp4} + poster), all self-hosted.
           cp -R scripts/pages/assets _site/assets
+          # Full-size dashboard screenshots the landing page links to (the page shows crops).
+          mkdir -p _site/assets/img/full
+          for n in home sessions health; do
+            cp docs/img/gui-$n-dark.png docs/img/gui-$n-light.png _site/assets/img/full/
+          done
           touch _site/.nojekyll
           test -s _site/install.sh && test -s _site/install.ps1 && test -s _site/assets/cwm-promo.mp4
 
