@@ -88,14 +88,29 @@ main:focus { outline: none; }
 .btn:hover { border-color: var(--accent); }
 .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
 .btn-primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
-.film { margin: 0; }
+.film { margin: 0; min-width: 0; }
 .film video { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r); border: 1px solid var(--line); background: #05080d; box-shadow: var(--shadow); }
+/* The native control bar is a fixed-pixel overlay (about 50 px), which would cover the burned-in captions on a
+   phone-sized player. Pad the player: the 16:9 picture sits at the top, the controls get their own 56 px strip
+   below it (same ground colour as the film), at every width. Browsers without container units keep 16:9. */
+.film { container-type: inline-size; }
+@supports (height: 1cqw) {
+  .film video { aspect-ratio: auto; height: calc((100cqw - 2px) * 9 / 16 + 58px); object-fit: contain; object-position: 50% 0; }
+}
 .film figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .v-still { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .v-motion { display: none; }
   .v-still { display: block; }
+}
+
+/* Desktop: text beside the video instead of an empty right half. Phones and tablets keep one column. */
+@media (min-width: 1100px) {
+  :root { --wrap: 1280px; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(40px, 3.4vw, 54px); max-width: none; }
+  .hero .cta { margin-bottom: 0; }
 }
 
 /* Problem + cards */
@@ -127,14 +142,23 @@ pre code { color: inherit; font-size: inherit; overflow-wrap: normal; white-spac
 /* Screens */
 .screens { padding: 64px 0; }
 .screens > .wrap > p { max-width: 70ch; color: var(--muted); }
-.shots { display: grid; gap: 28px; margin-top: 28px; }
+/* Stacked, full width, each crop shown up to its natural size (1:1 on wide screens); each opens the full PNG. */
+.shots { display: grid; gap: 40px; margin-top: 28px; }
 .shot { margin: 0; }
+.shot-link { display: block; border-radius: var(--r); }
+.shot-link.t-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .shot-link.t-dark { display: block; }
+  .shot-link.t-light { display: none; }
+}
 .shot img { width: 100%; border-radius: var(--r); border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+.shot-health img { max-width: 1040px; }
+.shot-link:hover img { border-color: var(--accent); }
 .shot figcaption { margin-top: 10px; color: var(--muted); }
 .shot figcaption strong { color: var(--text-strong); }
-@media (min-width: 900px) {
-  .shots { grid-template-columns: 1fr 1fr; }
-  .shots .shot:first-child { grid-column: 1 / -1; }
+/* Wide screens: the screenshots break out of the text column (up to 1392 px) so they show near 1:1. */
+@media (min-width: 1100px) {
+  .shots { position: relative; left: 50%; width: min(calc(100vw - 48px), 1392px); transform: translateX(-50%); }
 }
 
 /* Support */

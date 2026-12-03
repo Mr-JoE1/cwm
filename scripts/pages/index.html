@@ -57,14 +57,16 @@
 
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="eyebrow">~/cwm <span class="dim">· Claude Workspace Manager</span></p>
-      <h1 id="hero-title">Your Claude Code workspace on every device, under any account.</h1>
-      <p class="lede">Every Claude Code session, memory, skill and MCP server, synced peer-to-peer between your own machines and independent of any login.</p>
-      <p class="cta">
-        <a class="btn btn-primary" href="#install">Install</a>
-        <a class="btn" href="https://github.com/Mr-JoE1/cwm">GitHub</a>
-      </p>
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="eyebrow">~/cwm <span class="dim">· Claude Workspace Manager</span></p>
+        <h1 id="hero-title">Your Claude Code workspace on every device, under any account.</h1>
+        <p class="lede">Every Claude Code session, memory, skill and MCP server, synced peer-to-peer between your own machines and independent of any login.</p>
+        <p class="cta">
+          <a class="btn btn-primary" href="#install">Install</a>
+          <a class="btn" href="https://github.com/Mr-JoE1/cwm">GitHub</a>
+        </p>
+      </div>
       <figure class="film">
         <video class="v-motion" autoplay muted loop playsinline controls preload="metadata" poster="assets/cwm-promo-poster.jpg" width="1920" height="1080" aria-label="cwm in 50 seconds: switch accounts, keep the conversation, same workspace on every machine">
           <source src="assets/cwm-promo.webm" type="video/webm">
@@ -133,27 +135,21 @@
     <div class="wrap">
       <p class="eyebrow">~/cwm/dashboard</p>
       <h2 id="screens-title">The dashboard</h2>
-      <p>The local web dashboard the installer opens, with a live status line, a Ctrl-K command palette, dark and light themes and a phone layout. Shown with demo data.</p>
+      <p>The local web dashboard the installer opens, with a live status line, a Ctrl-K command palette, dark and light themes and a phone layout. Shown with demo data; select a screenshot to open it full size.</p>
       <div class="shots">
-        <figure class="shot">
-          <picture>
-            <source srcset="assets/img/gui-home-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/gui-home-light.webp" alt="The Home tab: a status strip, the newest sessions with Resume, what needs attention with Copy and Run buttons" width="1040" height="650" loading="lazy" decoding="async">
-          </picture>
+        <figure class="shot shot-home">
+          <a class="shot-link t-dark" href="assets/img/full/gui-home-dark.png"><img src="assets/img/gui-home-dark.webp" alt="The Home tab: a status strip, the newest sessions with Resume, and what needs attention with Copy and Run buttons (opens the full-size screenshot)" width="1440" height="800" loading="lazy" decoding="async"></a>
+          <a class="shot-link t-light" href="assets/img/full/gui-home-light.png"><img src="assets/img/gui-home-light.webp" alt="The Home tab: a status strip, the newest sessions with Resume, and what needs attention with Copy and Run buttons (opens the full-size screenshot)" width="1440" height="800" loading="lazy" decoding="async"></a>
           <figcaption><strong>Home.</strong> Where you left off, and what needs attention.</figcaption>
         </figure>
-        <figure class="shot">
-          <picture>
-            <source srcset="assets/img/gui-sessions-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/gui-sessions-light.webp" alt="The Sessions tab: every session in the synced workspace, newest first, each with a Resume button" width="1040" height="650" loading="lazy" decoding="async">
-          </picture>
+        <figure class="shot shot-sessions">
+          <a class="shot-link t-dark" href="assets/img/full/gui-sessions-dark.png"><img src="assets/img/gui-sessions-dark.webp" alt="The Sessions tab: every session in the synced workspace, newest first, each with a Resume button (opens the full-size screenshot)" width="1440" height="508" loading="lazy" decoding="async"></a>
+          <a class="shot-link t-light" href="assets/img/full/gui-sessions-light.png"><img src="assets/img/gui-sessions-light.webp" alt="The Sessions tab: every session in the synced workspace, newest first, each with a Resume button (opens the full-size screenshot)" width="1440" height="508" loading="lazy" decoding="async"></a>
           <figcaption><strong>Sessions.</strong> Every session, any account. Resume in a terminal, VS Code or the desktop app.</figcaption>
         </figure>
-        <figure class="shot">
-          <picture>
-            <source srcset="assets/img/gui-health-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/gui-health-light.webp" alt="The Health tab: failed checks and warnings, each with the command that fixes it and a Run button" width="1040" height="650" loading="lazy" decoding="async">
-          </picture>
+        <figure class="shot shot-health">
+          <a class="shot-link t-dark" href="assets/img/full/gui-health-dark.png"><img src="assets/img/gui-health-dark.webp" alt="The Health tab: a failed check and two warnings, each with why it matters, the command that fixes it, and a Run button (opens the full-size screenshot)" width="1040" height="578" loading="lazy" decoding="async"></a>
+          <a class="shot-link t-light" href="assets/img/full/gui-health-light.png"><img src="assets/img/gui-health-light.webp" alt="The Health tab: a failed check and two warnings, each with why it matters, the command that fixes it, and a Run button (opens the full-size screenshot)" width="1040" height="578" loading="lazy" decoding="async"></a>
           <figcaption><strong>Health.</strong> The same checks as <code>cwm doctor</code>, each with its fix.</figcaption>
         </figure>
       </div>
