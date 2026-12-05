@@ -242,3 +242,5 @@ MIT, see [LICENSE](LICENSE). The dashboard bundles [JetBrains Mono](https://gith
 Designed &amp; developed by **Maher**<br> [GitHub](https://github.com/Mr-JoE1) · [X](https://x.com/MrJ0_3) · [LinkedIn](https://www.linkedin.com/in/mr-joe1)
 
 </div>
+---
+[![M8ven Score](https://m8ven.ai/badge/mcp/mr-joe1-cwm-gf9q39?v=adb4794d19650e068eb40bc2497ee321)](https://m8ven.ai/mcp/mr-joe1-cwm-gf9q39?s=readme)
