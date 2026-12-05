@@ -13,3 +13,10 @@ internal/mcp/testdata/** -text
 # 200 KB budget (D71) and release binaries match across OSes.
 internal/gui/web/** text eol=lf
 internal/gui/web/*.svg text eol=lf
+# Landing page video (scripts/pages/assets): binary, never diffed or normalised.
+scripts/pages/assets/*.mp4 binary
+scripts/pages/assets/*.webm binary
+scripts/pages/assets/*.jpg binary
+scripts/pages/assets/img/*.png binary
+scripts/pages/assets/img/*.webp binary
+scripts/pages/assets/fonts/*.woff2 binary
