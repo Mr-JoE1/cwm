@@ -23,6 +23,7 @@
 <sub><b><a href="https://www.youtube.com/watch?v=LmC4Zwm8c3Y">▶ Watch cwm in 50 seconds</a></b> · silent, captions on screen · <a href="https://mr-joe1.github.io/cwm/">plays inline on the website</a></sub>
 
 [![Latest release](https://img.shields.io/github/v/release/Mr-JoE1/cwm?sort=semver&display_name=tag&color=00c27a&label=release)](https://github.com/Mr-JoE1/cwm/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/Mr-JoE1/cwm/ci.yml?branch=main&label=CI&logo=github)](https://github.com/Mr-JoE1/cwm/actions/workflows/ci.yml?query=branch%3Amain) [![License: MIT](https://img.shields.io/github/license/Mr-JoE1/cwm?color=blue)](LICENSE) [![Go version](https://img.shields.io/github/go-mod/go-version/Mr-JoE1/cwm?logo=go&logoColor=white)](go.mod) [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555)](https://github.com/Mr-JoE1/cwm/wiki/Installation)
+[![M8ven Score](https://m8ven.ai/badge/mcp/mr-joe1/cwm)](https://m8ven.ai/mcp/mr-joe1/cwm?s=readme)
 
 <p>
   <a href="https://github.com/Mr-JoE1/cwm/wiki"><b>📖 Docs</b></a> ·
@@ -248,5 +249,3 @@ MIT, see [LICENSE](LICENSE). The dashboard bundles [JetBrains Mono](https://gith
 Designed &amp; developed by **Maher**<br> [GitHub](https://github.com/Mr-JoE1) · [X](https://x.com/MrJ0_3) · [LinkedIn](https://www.linkedin.com/in/mr-joe1)
 
 </div>
----
-[![M8ven Score](https://m8ven.ai/badge/mcp/mr-joe1-cwm-gf9q39?v=adb4794d19650e068eb40bc2497ee321)](https://m8ven.ai/mcp/mr-joe1-cwm-gf9q39?s=readme)
