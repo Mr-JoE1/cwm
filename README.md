@@ -16,6 +16,12 @@
 
 <p>Every Claude Code session, memory, skill and MCP server on this machine,<br>synced peer-to-peer between your machines and independent of any login.</p>
 
+<a href="https://www.youtube.com/watch?v=LmC4Zwm8c3Y" title="Watch cwm in 50 seconds">
+  <img alt="Watch cwm in 50 seconds — hit your usage limit, switch accounts, keep the conversation, resume on any machine" src="docs/img/promo-thumb.jpg" width="75%">
+</a>
+
+<sub><b><a href="https://www.youtube.com/watch?v=LmC4Zwm8c3Y">▶ Watch cwm in 50 seconds</a></b> · silent, captions on screen</sub>
+
 [![Latest release](https://img.shields.io/github/v/release/Mr-JoE1/cwm?sort=semver&display_name=tag&color=00c27a&label=release)](https://github.com/Mr-JoE1/cwm/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/Mr-JoE1/cwm/ci.yml?branch=main&label=CI&logo=github)](https://github.com/Mr-JoE1/cwm/actions/workflows/ci.yml?query=branch%3Amain) [![License: MIT](https://img.shields.io/github/license/Mr-JoE1/cwm?color=blue)](LICENSE) [![Go version](https://img.shields.io/github/go-mod/go-version/Mr-JoE1/cwm?logo=go&logoColor=white)](go.mod) [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555)](https://github.com/Mr-JoE1/cwm/wiki/Installation)
 
 <p>
