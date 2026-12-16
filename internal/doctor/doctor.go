@@ -2,7 +2,7 @@
 // checks with ok:/warn:/FAIL: prefixes and a "doctor: N ok, M warn, K fail"
 // summary. Local-only by default (decision D9, docs/PLAN.md): the SSH probe
 // runs only with --net, and default mode must never exec ssh. Paths are
-// adapted to the v0.2 layout ($CWM_HOME/workspace instead of ~/.claude-me);
+// adapted to the v0.2 layout ($CWM_HOME/workspace instead of the bash kit's workspace);
 // launch-dir/account awareness arrives with stage C.
 package doctor
 
@@ -139,7 +139,11 @@ func Render(w io.Writer, list []Check) bool {
 	if n := Skipped(list); n > 0 {
 		skipped = fmt.Sprintf(", %d skipped", n)
 	}
-	fmt.Fprintf(w, "doctor: %d ok, %d warn, %d fail%s\n", nOK, nWarn, nFail, skipped)
+	next := ""
+	if onlyClaudeFails(list) {
+		next = " — next step: install Claude Code (above)"
+	}
+	fmt.Fprintf(w, "doctor: %d ok, %d warn, %d fail%s%s\n", nOK, nWarn, nFail, skipped, next)
 	return nFail == 0
 }
 
@@ -177,9 +181,9 @@ func Checks(root string, netProbe bool) []Check {
 
 	// 1. workspace dir
 	if info, err := os.Stat(ws); err == nil && info.IsDir() {
-		r.ok("workspace", "workspace dir exists (%s)", ws)
+		r.ok("workspace", "workspace dir exists (%s)", claudepaths.Tilde(ws))
 	} else {
-		r.fail("workspace", "workspace dir missing (%s) — run `cwm init` or pair Syncthing so the folder is restored", ws)
+		r.fail("workspace", "workspace dir missing (%s) — run `cwm init` or pair Syncthing so the folder is restored", claudepaths.Tilde(ws))
 	}
 	checkMigration(&r, cfg)
 	// 1b. which dir plain claude reads (replaces the v0.7 ~/.bashrc
@@ -219,15 +223,15 @@ func Checks(root string, netProbe bool) []Check {
 				// agent, started by a service manager with a short PATH)
 				// cannot see cwm, but Claude Code runs the hook with the
 				// user's PATH. Advice, not a failure.
-				r.warn("cwm-path", "cwm is not on this process's PATH (%s); Claude Code runs `cwm hook …` and needs cwm on the PATH it starts with; fix: `%s`", selfExe(), cwmPathFix(hostOS, selfExe()))
+				r.warn("cwm-path", "cwm is not on this process's PATH (%s); Claude Code runs `cwm hook …` and needs cwm on the PATH it starts with; fix: `%s`", claudepaths.Tilde(selfExe()), homeVar(cwmPathFix(hostOS, selfExe()), hostOS))
 				continue
 			}
 			if !ok {
-				r.fail("hook-wired", "hook wired but missing: %s — re-run the cwm bootstrap or `cwm init`", path)
+				r.fail("hook-wired", "hook wired but missing: %s — re-run the cwm bootstrap or `cwm init`", claudepaths.Tilde(path))
 				continue
 			}
 			if msg := hookNotExecutable(hostOS, path); msg != "" {
-				r.warn("hook-wired", "%s", msg)
+				r.warn("hook-wired", "%s", tildeAll(msg))
 			}
 		}
 		if len(wired) > 0 {
@@ -241,9 +245,9 @@ func Checks(root string, netProbe bool) []Check {
 	hooksDir := filepath.Join(ws, "hooks")
 	switch n := countFiles(hooksDir); {
 	case n > 0:
-		r.ok("hook-scripts", "hook scripts present in %s (%d file(s))", hooksDir, n)
+		r.ok("hook-scripts", "hook scripts present in %s (%d file(s))", claudepaths.Tilde(hooksDir), n)
 	case bashKitHooks:
-		r.warn("hook-scripts", "no hook scripts in %s, but settings.json wires bash-kit hooks — re-run the bash-kit bootstrap, or let cwm wire `cwm hook …` instead (%s)", hooksDir, FixCommand)
+		r.warn("hook-scripts", "no hook scripts in %s, but settings.json wires bash-kit hooks — re-run the bash-kit bootstrap, or let cwm wire `cwm hook …` instead (%s)", claudepaths.Tilde(hooksDir), FixCommand)
 	default:
 		r.ok("hook-scripts", "no bash-kit hook scripts (not needed: the Go kit runs hooks as `cwm hook …`)")
 	}
@@ -295,7 +299,7 @@ func Checks(root string, netProbe bool) []Check {
 	// unpinned `claude` launches; their sessions will not resume cross-OS.
 	projects := filepath.Join(ws, "projects")
 	if entries, err := os.ReadDir(projects); err != nil {
-		r.ok("session-folders", "no session folders yet (%s absent — created on first launch)", projects)
+		r.ok("session-folders", "no session folders yet (%s absent — created on first launch)", claudepaths.Tilde(projects))
 	} else {
 		var legacy []string
 		for _, e := range entries {
@@ -554,6 +558,56 @@ func bundledNote(res claudebin.Result, goos string) string {
 		app, used, also, claudebin.InstallCommand(goos))
 }
 
+// claudeNeededPrefix opens the detail of the claude check when no Claude
+// Code is found. The dashboard keys its "next step" label off the check
+// name, and the summary line off this prefix.
+const claudeNeededPrefix = "needs Claude Code — this is the first step, not a broken install."
+
+// claudeNeededDetail is the guided first-run message; the install command
+// goes last so the dashboard can lift it out as the fix.
+func claudeNeededDetail(explain, install string) string {
+	explain = strings.TrimRight(strings.TrimSpace(explain), ".")
+	return fmt.Sprintf("%s %s. Install it, or open Claude Code once from VS Code or the Claude desktop app, then run cwm doctor again. Install: %s",
+		claudeNeededPrefix, explain, install)
+}
+
+// tildeAll renders every occurrence of the home dir inside free text as ~.
+func tildeAll(s string) string {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" || home == string(filepath.Separator) {
+		return s
+	}
+	return strings.ReplaceAll(s, home, "~")
+}
+
+// homeVar renders the home dir inside a copy-paste command as the shell's
+// own variable ("~" does not expand inside double quotes).
+func homeVar(s, goos string) string {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" || home == string(filepath.Separator) {
+		return s
+	}
+	v := "$HOME"
+	if goos == "windows" {
+		v = "%USERPROFILE%"
+	}
+	return strings.ReplaceAll(s, home, v)
+}
+
+// onlyClaudeFails reports whether the single fail in list is the claude check.
+func onlyClaudeFails(list []Check) bool {
+	n := 0
+	for _, c := range list {
+		if c.Status == StatusFail && !c.Skipped() {
+			if c.Name != "claude" || !strings.HasPrefix(c.Detail, claudeNeededPrefix) {
+				return false
+			}
+			n++
+		}
+	}
+	return n == 1
+}
+
 // checkClaude is check 0: the claude lookup (D49, D54, D98).
 func checkClaude(r *checkList, root string) {
 	layout := storage.NewLayoutAt(root)
@@ -564,7 +618,9 @@ func checkClaude(r *checkList, root string) {
 			// D98: say why the apps the user has do not count, where cwm
 			// looked, and the one install command for this OS (last, so
 			// the dashboard can lift it out as the fix).
-			r.fail("claude", "claude not found. %s — install Claude Code: %s", nf.Explain(), claudebin.InstallCommand(runtime.GOOS))
+			// P1: still a FAIL (the JSON/exit contract), but worded as the
+			// first step. The install command stays last for the dashboard.
+			r.fail("claude", "%s", claudeNeededDetail(tildeAll(nf.Explain()), claudebin.InstallCommand(runtime.GOOS)))
 		default:
 			r.warn("claude", "%v", err)
 		}
@@ -575,7 +631,7 @@ func checkClaude(r *checkList, root string) {
 			home, _ := os.UserHomeDir()
 			where = "found — bundled with " + res.Bundle + ", " + claudebin.ShortPath(home, res.Path)
 		} else if !res.OnPath {
-			where = "at " + res.Path
+			where = "at " + claudepaths.Tilde(res.Path)
 		}
 		switch {
 		case ver == "":
@@ -603,10 +659,10 @@ func checkClaude(r *checkList, root string) {
 			r.ok("claude-bundled", "%s", bundledNote(res, runtime.GOOS))
 			r.optional()
 		case res.OnPath:
-			r.ok("claude-binary", "claude binary: %s (source: %s, verified: %s)", res.Path, res.Source.Label(), line)
+			r.ok("claude-binary", "claude binary: %s (source: %s, verified: %s)", claudepaths.Tilde(res.Path), res.Source.Label(), line)
 		default:
 			r.warn("claude-binary", "claude binary: %s (source: %s, verified: %s) — its folder is not on PATH, so your own terminals and IDEs will not find `claude` (cwm still does); fix: `%s`",
-				res.Path, res.Source.Label(), line, claudebin.PathHint(runtime.GOOS, res.Dir()))
+				claudepaths.Tilde(res.Path), res.Source.Label(), line, homeVar(claudebin.PathHint(runtime.GOOS, res.Dir()), runtime.GOOS))
 		}
 	}
 	if note := claudebin.ClearedNote(layout); note != "" {
@@ -636,6 +692,6 @@ func checkStrandedWIP(r *checkList, ws string) {
 		if s.Branch != "" {
 			where = s.Branch
 		}
-		r.warn("wip-on-branch", "a WIP commit from cwm ≤0.9.1 sits on %s in %s — undo: git reset HEAD~1 (keeps your files)", where, s.Dir)
+		r.warn("wip-on-branch", "a WIP commit from cwm ≤0.9.1 sits on %s in %s — undo: git reset HEAD~1 (keeps your files)", where, claudepaths.Tilde(s.Dir))
 	}
 }

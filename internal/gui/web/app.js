@@ -891,7 +891,7 @@
 		workspace: ["the workspace folder is missing", "Sessions and memory live there; nothing can be resumed without it.", "cwm init"],
 		"hook-wired": ["a session hook is broken", "Claude Code runs it when a session starts or ends; it fails until it is fixed.", "cwm init"],
 		"cwm-path": ["background service can't find cwm", "Its PATH has no cwm folder; Claude Code started the same way (desktop app, IDE) could not run cwm's hooks.", ""],
-		claude: ["claude not found", "The desktop app and the VS Code extension do not put claude on PATH; cwm found no standalone CLI.", ""],
+		claude: ["needs Claude Code — next step", "The desktop app and the VS Code extension do not put claude on PATH; cwm found no standalone CLI.", ""],
 		"claude-binary": ["claude is not on your PATH", "cwm finds it, but your own terminals and IDEs will not.", ""],
 		"claude-reads-from": ["claude reads another folder", "A persistent CLAUDE_CONFIG_DIR points plain claude and IDEs away from the workspace. Remove the line shown.", ""],
 		migration: ["cwm now captures all Claude Code activity", "This workspace predates v0.8. Review the migration; nothing moves until you apply it.", "cwm migrate --dry-run"],
@@ -936,7 +936,7 @@
 
 	function fixCommand(c, fallback) {
 		const d = String(c.detail || "");
-		let m = /(?:install Claude Code|terminals): (.+)$/.exec(d);
+		let m = /(?:install Claude Code|Install|terminals): (.+)$/.exec(d);
 		if (m) return m[1].trim();
 		m = /fix: `([^`]+)`/.exec(d) || /(?:fix|again|first|pick one): (cwm [\w <>-]+)/.exec(d);
 		if (m) return m[1].trim();
@@ -954,7 +954,9 @@
 	}
 
 	function checkRow(c, i, animate, fix) {
-		const st = level(c);
+		const real = level(c);
+		const st = c.name === "claude" && real === "fail" ? "warn" : real; // P1: a missing claude is a next step, not a failure
+		const next = st !== real;
 		const note = st === "ok" && NOTE[c.name];
 		const plain = note || (st === "ok" ? null : HEALTH[c.name]);
 		const app = (/bundled with (.+?) \(/.exec(c.detail) || [0, "an app"])[1];
@@ -962,9 +964,9 @@
 		const cmd = rowCmd(c);
 		const raw = [c.detail, ...(c.lines || [])].filter(Boolean).join("\n");
 		const li = el("li", { class: "check check-" + st + (animate ? " reveal" : "") }, [
-			el("span", { class: "boot boot-" + st, "aria-hidden": "true", text: BOOT[st] }),
+			el("span", { class: "boot boot-" + st, "aria-hidden": "true", text: next ? "[ NEXT ]" : BOOT[st] }),
 			el("div", { class: "check-body" }, [
-				el("span", { class: "check-title" }, [el("span", { class: "sr-only", text: SR_STATUS[st] + " " }), title]),
+				el("span", { class: "check-title" }, [el("span", { class: "sr-only", text: (next ? "next step:" : SR_STATUS[st]) + " " }), title]),
 				plain ? el("span", { class: "check-why" }, [richText(plain[1])]) : null,
 				fix !== undefined ? fix : cmd ? commandBox(cmd) : null,
 				el("details", { class: "check-details" }, [el("summary", { "aria-label": "Details for " + title }, ["Details", el("span", { class: "sr-only", text: " for " + title })]),
