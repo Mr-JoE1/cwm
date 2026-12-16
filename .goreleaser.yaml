@@ -139,3 +139,40 @@ nfpms:
         dst: /usr/share/doc/cwm/copyright
         file_info:
           mode: 0644
+
+# Grouped release notes by Conventional Commit prefix (P0, v0.9.4).
+changelog:
+  use: git
+  sort: asc
+  groups:
+    - title: "Features"
+      regexp: '^.*?feat(\(.+\))??!?:.+$'
+      order: 0
+    - title: "Fixes"
+      regexp: '^.*?fix(\(.+\))??!?:.+$'
+      order: 1
+    - title: "Docs"
+      regexp: '^.*?docs(\(.+\))??!?:.+$'
+      order: 2
+    - title: "Other"
+      order: 999
+  filters:
+    exclude:
+      - '^test'
+      - '^ci'
+      - '^chore'
+      - '^Merge'
+
+release:
+  header: |
+    Full notes: see docs/release-notes/v{{ .Version }}.md in this tag.
+
+    **Install**
+
+    ```sh
+    curl -fsSL https://mr-joe1.github.io/cwm/install.sh | sh        # Linux / macOS
+    ```
+
+    ```powershell
+    irm https://mr-joe1.github.io/cwm/install.ps1 | iex             # Windows (PowerShell)
+    ```
