@@ -816,11 +816,11 @@ button.sl-seg:hover { color:var(--accent-2) }
 .acct-meta-value { overflow-wrap:anywhere;color:var(--text) }
 .acct-error { font-size:var(--fs-md) }
 .acct-inline { margin-top:8px }
-.acct-tools { margin-bottom:12px }
+.acct-tools, .acct-banner { margin-bottom:var(--s3) }
 .quota { display:grid;gap:6px;justify-items:start }
-.q-row { display:grid;grid-template-columns:84px 1fr;gap:2px 10px;align-items:center;width:100%;font-size:var(--fs-sm) }
+.q-row { display:grid;grid-template-columns:92px 1fr;gap:2px 10px;align-items:center;width:100%;font-size:var(--fs-sm) }
 .q-label { font:600 var(--fs-sm)/1.4 var(--font-mono);color:var(--muted) }
-.q-meter { height:6px;border-radius:999px;background:var(--sk-a);overflow:hidden }
+.q-meter { height:6px;border-radius:999px;background:var(--control-line);overflow:hidden }
 .q-meter::after { content:"";display:block;height:100%;width:calc(var(--p) * 1%);background:var(--ok);border-radius:inherit }
 .q-warn::after { background:var(--warn) }
 .q-fail::after { background:var(--fail) }

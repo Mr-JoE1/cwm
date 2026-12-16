@@ -90,7 +90,11 @@ func renderQuota(w io.Writer, results []quota.Result, defaultAccount string, now
 
 func windowLine(win quota.Window, now time.Time) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%-16s", win.Label)
+	label := win.Label
+	if r := []rune(label); len(r) > 15 { // keep the 16-wide column; always leave a gap before the bar
+		label = string(r[:14]) + "…"
+	}
+	fmt.Fprintf(&b, "%-16s", label)
 	switch {
 	case win.Dollars != nil:
 		fmt.Fprintf(&b, "%s  %.2f / %.2f used", quotaBar(win.UsedPercent), win.Dollars.Used, win.Dollars.Limit)

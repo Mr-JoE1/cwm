@@ -679,8 +679,8 @@
 		setTimeout(go, 600);
 	}
 
-	function tag(lvl) {
-		return el("span", { class: "boot boot-" + lvl, "aria-hidden": "true", text: BOOT[lvl] });
+	function tag(lvl, next) {
+		return el("span", { class: "boot boot-" + lvl, "aria-hidden": "true", text: next ? "[ NEXT ]" : BOOT[lvl] });
 	}
 
 	const units = (t, a = String(t).split(/\s· /)) => a[1] ? a.map((c) => c.replace(/ /g, "\u00a0")).join("\u00a0· ") : a[0];
@@ -722,9 +722,10 @@
 			else {
 				const st = d.login_status || "never";
 				const noCl = doc.ok && Array.isArray(doc.data) && doc.data.some((c) => c.name === "claude" && level(c) === "fail");
-				const qs = st === "done" ? quotaSub(d.name) : null;
-				tiles.push(noCl && st === "done" ? tile("warn", "Account", d.name, "logged in · claude not found", "health")
-					: tile(qs && qs.lvl !== "ok" ? qs.lvl : st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "Account", d.name, qs ? qs.sub : (LOGIN_PILL[st] || ["", st])[1], "accounts"));
+				const qs = quotaSub(d.name); // quota wins, even without claude: Health already reports that
+				tiles.push(qs ? tile(qs.lvl, "Account", d.name, qs.sub, "accounts")
+					: noCl && st === "done" ? tile("warn", "Account", d.name, "logged in · claude not found", "health")
+					: tile(st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "Account", d.name, (LOGIN_PILL[st] || ["", st])[1], "accounts"));
 			}
 		} else tiles.push(tile("warn", "Account", "unknown", acc.error, "accounts"));
 		if (ag.ok && ag.data) {
@@ -743,9 +744,11 @@
 
 	function renderAttention(list) {
 		const rank = { fail: 0, warn: 1, skip: 2 };
-		const items = list.filter((c) => level(c) !== "ok").sort((a, b) => rank[level(a)] - rank[level(b)]).map((c) => {
+		const sole = soleClaude(list);
+		const lv = (c) => sole && c.name === "claude" ? "warn" : level(c);
+		const items = list.filter((c) => level(c) !== "ok").sort((a, b) => rank[lv(a)] - rank[lv(b)]).map((c) => {
 			const plain = HEALTH[c.name];
-			return { level: level(c), title: plain ? plain[0] : String(c.detail || c.name).split(" — ")[0], cmd: fixCommand(c, plain ? plain[2] : ""), names: [c.name] };
+			return { level: lv(c), next: lv(c) !== level(c), title: plain ? plain[0] : String(c.detail || c.name).split(" — ")[0], cmd: fixCommand(c, plain ? plain[2] : ""), names: [c.name] };
 		});
 		const groups = [];
 		for (const it of items) {
@@ -753,14 +756,14 @@
 			if (g) { g.names.push(...it.names); g.n++; } else groups.push(Object.assign({ n: 1 }, it));
 		}
 		if (settings && settings.needs_migration) groups.unshift({ level: "warn", title: "cwm now captures all Claude Code activity — review the migration", migrate: true, n: 1 });
-		if (!changed("home-attention", groups.map((g) => [g.level, g.title, g.cmd, g.names, fixState[g.cmd]]))) return;
+		if (!changed("home-attention", groups.map((g) => [g.level, g.next, g.title, g.cmd, g.names, fixState[g.cmd]]))) return;
 		if (!groups.length) return show("home-attention", emptyState("Nothing needs attention", "Every health check passed."));
 		const h = healthSum(list);
 		const copyOnly = groups.slice(0, 3).some((g) => g.cmd && !(g.cmd === "cwm doctor --fix" && g.names.every((x) => FIXABLE.has(x))));
 		show("home-attention", el("div", null, [h.bad ? el("p", { class: "attn-sum", text: h.text }) : null, el("ul", { class: "attn" }, [...groups.slice(0, 3).map((g) => el("li", { class: "attn-item attn-" + g.level }, [
-			tag(g.level),
+			tag(g.level, g.next),
 			el("div", { class: "attn-body" }, [
-				el("span", { class: "attn-title" }, [el("span", { class: "sr-only", text: SR_STATUS[g.level] + " " }), g.title]),
+				el("span", { class: "attn-title" }, [el("span", { class: "sr-only", text: (g.next ? "next step:" : SR_STATUS[g.level]) + " " }), g.title]),
 				g.migrate ? el("div", { class: "attn-do" }, [btnDo("Review migration", () => openMigration(settings ? settings.mode : "capture"), "btn-primary")]) : g.cmd ? fixAction(g.cmd, g.names) : null,
 			]),
 		])), groups.length > 3 ? el("li", { class: "attn-more", text: "+ " + plural(groups.length - 3, "more item") + " on Health" }) : null]),
@@ -891,12 +894,16 @@
 	const SR_STATUS = { ok: "passed:", warn: "warning:", fail: "failed:", skip: "optional, not set up:" };
 	const level = (c) => c.optional && c.status !== "ok" ? "skip" : BOOT[c.status] ? c.status : "warn";
 	const isProblem = (c) => /^(warn|fail)$/.test(level(c));
+	const fails = (list) => list.filter((c) => level(c) === "fail");
+	const soleClaude = (list) => { const f = fails(list); return f.length === 1 && f[0].name === "claude"; }; // only claude failing: a next step
 	function healthSum(list) {
 		const n = { ok: 0, warn: 0, fail: 0 };
 		for (const c of list) { const l = level(c); if (l in n) n[l]++; }
 		const bad = n.fail + n.warn, counted = bad + n.ok;
-		const parts = [n.fail ? n.fail + " failed" : "", n.warn ? plural(n.warn, "warning") : ""].filter(Boolean);
-		return { lvl: n.fail ? "fail" : n.warn ? "warn" : "ok", bad: bad, counted: counted, passed: n.ok,
+		const nx = soleClaude(list) ? 1 : 0;
+		n.fail -= nx;
+		const parts = [n.fail ? n.fail + " failed" : "", nx ? "1 next step" : "", n.warn ? plural(n.warn, "warning") : ""].filter(Boolean);
+		return { lvl: n.fail ? "fail" : n.warn || nx ? "warn" : "ok", bad: bad, counted: counted, passed: n.ok,
 			text: bad ? units(parts.join(" · ")) : "all " + counted + " checks passed", sub: n.ok + " of " + counted + " checks passed" };
 	}
 
@@ -1351,7 +1358,7 @@
 		const to = (q.suggest || "").split(" ")[0];
 		box.replaceChildren(
 			q.setting === "off" ? el("p", { class: "hint", text: "Quota check is off (Settings)" }) : list.length ? el("div", { class: "acct-tools" }, [btnDo("Check all", (b) => checkQuota("", b))]) : null,
-			q.suggest && list.some((a) => a.name === to && !a.is_default) ? el("div", { class: "msg msg-info acct-error" }, [q.suggest.split(" — ")[0], el("div", { class: "acct-inline" }, [btnDo("Make " + to + " default", (b) => setDefault(to, b), "btn-primary")])]) : null,
+			q.suggest && list.some((a) => a.name === to && !a.is_default) ? el("div", { class: "msg msg-info acct-error acct-banner" }, [q.suggest.split(" — ")[0], el("div", { class: "acct-inline" }, [btnDo("Make " + to + " default", (b) => setDefault(to, b), "btn-primary")])]) : null,
 			el("div", { class: "acct-grid" }, [...list.map((a, i) => accountCard(a, i, animate)), add]));
 		add.hidden = false;
 		if (pendingAdd) {

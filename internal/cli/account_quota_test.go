@@ -168,6 +168,22 @@ func TestAccountQuotaOffAndEmpty(t *testing.T) {
 	}
 }
 
+func TestQuotaLongLabelKeepsColumn(t *testing.T) {
+	now := time.Now()
+	for _, label := range []string{"Weekly", "Newfangled window", "A very long window label indeed"} {
+		line := windowLine(quota.Window{Label: label, HasPercent: true, UsedPercent: 50}, now)
+		if i := len([]rune(line[:strings.Index(line, "[")])); i != 16 {
+			t.Errorf("%q: bar starts at column %d, want 16\n%s", label, i, line)
+		}
+		if !strings.Contains(line, " [") {
+			t.Errorf("%q: no gap before the bar\n%s", label, line)
+		}
+	}
+	if line := windowLine(quota.Window{Label: "Newfangled window", HasPercent: true}, now); !strings.HasPrefix(line, "Newfangled win… ") {
+		t.Errorf("long label not truncated with an ellipsis: %q", line)
+	}
+}
+
 func TestQuotaBarAndDuration(t *testing.T) {
 	for pct, want := range map[float64]string{0: "[----------]", 48: "[#####-----]", 100: "[##########]", 150: "[##########]", -3: "[----------]"} {
 		if got := quotaBar(pct); got != want {
