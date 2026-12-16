@@ -1,14 +1,7 @@
-// cwm dashboard — vanilla JS, no dependencies, no build step. Design notes:
-// docs/PLAN.md (decision ids in the section headers below).
-//
-// Safety rule: API values are rendered through DOM nodes and textContent,
-// never parsed as HTML (prompts, repo names and doctor details are user
-// text). Actions send JSON with X-CWM-CSRF from /api/csrf (a derived value;
-// the launch token stays in the HttpOnly cookie).
+// cwm dashboard: vanilla JS. API values reach the DOM only via textContent, never as HTML.
 "use strict";
 
 (function () {
-	// v0.9 (D105): Home replaced Stats; its content is Home's Activity section.
 	const TABS = ["home", "sessions", "projects", "devices", "handoff", "health", "accounts", "settings"];
 	const TAB_LABEL = { home: "Home", sessions: "Sessions", projects: "Projects", devices: "Devices", handoff: "Handoff", health: "Health", accounts: "Accounts", settings: "Settings" };
 	const POLL_MS = 15000;
@@ -73,7 +66,6 @@
 		return box;
 	}
 
-	// --- HTTP
 
 	async function request(path, init) {
 		let res;
@@ -122,7 +114,6 @@
 		});
 	}
 
-	// --- copy, toasts, inline feedback
 
 	function announce(text) {
 		const r = $("sr-live");
@@ -145,8 +136,6 @@
 		if (!ok) toast("error", "Copy failed", "Select the text and copy it with Ctrl/Cmd-C.");
 	}
 
-	// v0.9 polish: a command wraps only between words (each word is one
-	// unbreakable run), with a hanging "$"; Copy says where to run it.
 	function cmdWords(cmd) {
 		const out = [];
 		String(cmd).split(/( +)/).forEach((w) => { if (w) out.push(/^ +$/.test(w) ? w : el("span", { class: "cmd-w", text: w })); });
@@ -224,7 +213,6 @@
 			". To run `claude` in your own terminals too, run this once and open a new terminal:", { cmd: d.pathHint, sticky: true });
 	}
 
-	// --- debug logs (D52) and report a bug (v0.8.1)
 
 	let verText = ""; // `cwm version` style, prefilled into the form
 	const bugURL = () => "https://github.com/Mr-JoE1/cwm/issues/new?template=bug_report.yml&version=" + encodeURIComponent(verText) + "&title=bug:%20";
@@ -305,8 +293,6 @@
 		showDebugText(text);
 	}
 
-	// Copy first (the clipboard needs this page focused), then open the
-	// form in a new tab; a blocked pop-up leaves a link in the toast.
 	async function reportBug() {
 		const text = await fetchDebug();
 		const copied = text !== null && await copyQuiet(text);
@@ -371,7 +357,6 @@
 		return true;
 	}
 
-	// --- table helpers
 
 	function col(label, cls) {
 		return { label: label, cls: cls || "" };
@@ -423,7 +408,6 @@
 		return el("span", { class: "badge badge-" + cls, text: label || (statusName === "fail" ? "fail" : String(statusName)) });
 	}
 
-	// --- tabs
 
 	function dayGroup(iso) {
 		const t = new Date(iso);
@@ -462,9 +446,7 @@
 				el("p", { class: "hint", text: "Search covers the project name and the first prompt." }),
 			]));
 		}
-		// B3: no empty columns — branch and messages only when some row has them
 		const hasBranch = list.some((s) => s.branch), hasMsgs = list.some((s) => s.messages);
-		// #2: fixed column widths (table-layout:fixed) so every row and day group lines up
 		const cols = [["Prompt"], ["Project", "c-proj"], hasBranch && ["Branch", "c-br"], hasMsgs && ["Msgs", "num c-msgs"], ["ID", "c-id"], ["When", "num c-when"], ["", "c-act"]].filter(Boolean);
 		const head = el("thead", null, [el("tr", null, cols.map((c) => el("th", { scope: "col", class: c[1] || null, text: c[0] })))]);
 		const body = el("tbody");
@@ -503,7 +485,6 @@
 	}
 
 	function resumeCell(s) {
-		// B6: the row is the tab stop (Enter resumes); the button stays clickable
 		const btn = el("button", { type: "button", class: "btn btn-small s-resume", tabindex: "-1" }, [svgUse("i-play"), el("span", { class: "s-resume-t", text: "Resume" })]);
 		btn.title = "Resume this session";
 		btn.setAttribute("aria-label", "Resume session " + s.id.slice(0, 8) + " of " + projectLabel(s.project).text);
@@ -659,17 +640,16 @@
 		},
 
 		async accounts(silent) {
-			const r = await api("/api/accounts");
+			const [r, q] = await Promise.all([api("/api/accounts"), loadQuota()]);
 			if (!r.ok) return loadError("accounts", r, silent, "Could not load accounts.");
 			const list = r.data || [];
 			scheduleAccountsPoll(list);
 			renderAccountsDot(list);
-			if (!changed("accounts", list)) return;
+			if (!changed("accounts", [list, q])) return;
 			renderAccounts(list, !silent);
 		},
 	};
 
-	// --- home (v0.9, D105): every widget loads on its own, Activity last
 
 	async function loadActivity(silent) {
 		const box = $("home-activity");
@@ -686,8 +666,6 @@
 		renderStats(r.data);
 	}
 
-	// The stats scan can be slow on a big workspace: Activity starts once it
-	// scrolls near the viewport or the summary widgets have settled.
 	let activityObs = null;
 	function scheduleActivity(silent) {
 		if (!display.activity) { $("home-activity").hidden = true; return; }
@@ -705,7 +683,6 @@
 		return el("span", { class: "boot boot-" + lvl, "aria-hidden": "true", text: BOOT[lvl] });
 	}
 
-	// a wrap only ever falls after "· ", never inside a clause
 	const units = (t, a = String(t).split(/\s· /)) => a[1] ? a.map((c) => c.replace(/ /g, "\u00a0")).join("\u00a0· ") : a[0];
 	function tile(lvl, label, value, sub, go) {
 		const kids = [el("span", { class: "tile-head" }, [tag(lvl), el("span", { class: "tile-label", text: label })]),
@@ -719,7 +696,7 @@
 
 	async function homeStatus(silent) {
 		if (!silent) { delete lastJSON["home-status"]; delete lastJSON["home-attention"]; show("home-status", skeleton(1)); show("home-attention", skeleton(3)); }
-		const [doc, ag, dev, acc] = await Promise.all([api("/api/doctor"), api("/api/agent"), api("/api/devices"), api("/api/accounts")]);
+		const [doc, ag, dev, acc] = await Promise.all([api("/api/doctor"), api("/api/agent"), api("/api/devices"), api("/api/accounts"), loadQuota()]);
 		slSync(dev);
 		if (silent && doc.status === 0 && ag.status === 0) return setLive("offline");
 		const tiles = [];
@@ -744,10 +721,10 @@
 			if (!d) tiles.push(tile("warn", "Account", "no account yet", "add one on Accounts", "accounts"));
 			else {
 				const st = d.login_status || "never";
-				// P4a: logged in means little when claude itself is missing
 				const noCl = doc.ok && Array.isArray(doc.data) && doc.data.some((c) => c.name === "claude" && level(c) === "fail");
+				const qs = st === "done" ? quotaSub(d.name) : null;
 				tiles.push(noCl && st === "done" ? tile("warn", "Account", d.name, "logged in · claude not found", "health")
-					: tile(st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "Account", d.name, (LOGIN_PILL[st] || ["", st])[1], "accounts"));
+					: tile(qs && qs.lvl !== "ok" ? qs.lvl : st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "Account", d.name, qs ? qs.sub : (LOGIN_PILL[st] || ["", st])[1], "accounts"));
 			}
 		} else tiles.push(tile("warn", "Account", "unknown", acc.error, "accounts"));
 		if (ag.ok && ag.data) {
@@ -832,8 +809,6 @@
 		]))));
 	}
 
-	// --- session labels (v0.9 B1/B2): the server strips command envelopes
-	// too; the client repeats it for older agents and the palette.
 
 	function cleanPrompt(t) {
 		const s = String(t || "");
@@ -853,9 +828,6 @@
 		return el("span", { class: cls + (real ? "" : " is-untitled"), title: real || "", text: promptText(s) });
 	}
 
-	// A project folder name is the session's cwd with every separator as
-	// "-". Shorten the home prefix (any user name) and the OneDrive and WSL
-	// roots; the whole folder name stays in the title.
 	let labelSrc = null, labelMap = {};
 	const statsLabels = {};
 	function projectLabel(slug) {
@@ -876,7 +848,6 @@
 		return { text: s, title: s };
 	}
 
-	// a name that must be shortened loses its middle, never its end
 	function midCut(t, n) {
 		const a = [...String(t)];
 		if (a.length <= n) return String(t);
@@ -884,7 +855,6 @@
 		return a.slice(0, head).join("").trimEnd() + "…" + a.slice(a.length - (n - 1 - head)).join("");
 	}
 
-	// --- health: a boot log, problems first (D72)
 
 	const HEALTH = {
 		home: ["cwm home cannot be found", "cwm cannot read or create its home folder.", "cwm init"],
@@ -916,15 +886,11 @@
 		stignore: "sync ignore file", syncthing: "Syncthing reachable", ssh: "GitHub SSH", "wip-log": "handoff log", "path-duplicates": "PATH",
 		"cwm-hooks": "cwm hooks", "mcp-bridge": "MCP bridge", conflicts: "no conflicts", vault: "default login saved", "unknown-items": "local-only items", "desktop-app": "Desktop app",
 	};
-	// D104: ok, but worth a line: the title ($ = the app) and why show in the passed list.
 	const NOTE = { "claude-bundled": ["no standalone claude CLI (using $'s copy)", "Works: cwm runs it. Bundled copies update with their app; for a claude command in terminals, install the standalone CLI:"] };
 	const BOOT = { ok: "[  OK  ]", warn: "[ WARN ]", fail: "[FAILED]", skip: "[ SKIP ]" };
 	const SR_STATUS = { ok: "passed:", warn: "warning:", fail: "failed:", skip: "optional, not set up:" };
 	const level = (c) => c.optional && c.status !== "ok" ? "skip" : BOOT[c.status] ? c.status : "warn";
 	const isProblem = (c) => /^(warn|fail)$/.test(level(c));
-	// v0.9 polish: the footer, the Home tile, the tab badge, Needs attention
-	// and the Health summary all read this. The tag is the worst level; a
-	// skipped optional check never counts.
 	function healthSum(list) {
 		const n = { ok: 0, warn: 0, fail: 0 };
 		for (const c of list) { const l = level(c); if (l in n) n[l]++; }
@@ -989,7 +955,6 @@
 				el("span", { class: "health-sum-sub", text: h.sub })])
 			: el("div", { class: "health-sum health-sum-ok", role: "status" }, [el("strong", { text: h.text })]);
 		const box = el("div", { class: "health" }, [summary]);
-		// G2: checks that share a command get one action, on the first of them
 		const byCmd = {};
 		rows.forEach((c) => { const k = rowCmd(c); if (k) (byCmd[k] = byCmd[k] || []).push(c.name); });
 		const fixFor = (c) => {
@@ -1010,9 +975,6 @@
 		return box;
 	}
 
-	// --- run fixes from the dashboard (G2a, D110): only the checks the
-	// server's allow-list repairs (`cwm doctor --fix`); everything else is
-	// a command to copy and run in a terminal.
 	const FIXABLE = new Set(["stignore", "mcp-bridge", "cwm-hooks", "settings", "vault"]);
 	const fixState = {};
 	const isOffline = () => $("live").dataset.mode === "offline";
@@ -1102,7 +1064,6 @@
 		]))]);
 	}
 
-	// --- devices: Syncthing not set up yet (D58)
 
 	function groupID(id) {
 		const bare = String(id || "").replace(/-/g, "");
@@ -1131,7 +1092,6 @@
 		]);
 	}
 
-	// --- accounts (D55-D57)
 
 	const LOGIN_PILL = {
 		never: ["warn", "no login yet"],
@@ -1170,7 +1130,6 @@
 			b.title = label || "";
 			if (label) b.setAttribute("aria-label", label); else b.removeAttribute("aria-label");
 		}
-		// the phone's More button gets a dot when a section behind it has a badge
 		const dot = $("bb-more-dot");
 		const inSheet = [...document.querySelectorAll("#more-sheet .tab-badge")].filter((x) => !x.hidden);
 		dot.hidden = !inSheet.length;
@@ -1291,6 +1250,56 @@
 	}
 	const svgDots = () => svgUse("i-more");
 
+	let quotaData = { setting: "manual", results: [], suggest: "" };
+	async function loadQuota() {
+		const r = await api("/api/quota");
+		if (r.ok && r.data) quotaData = r.data;
+		return quotaData;
+	}
+	const qRes = (name) => quotaData.results.find((x) => x.account === name);
+	const qPct = (w) => w.has_percent ? w.used_percent : w.dollars && w.dollars.limit > 0 ? 100 * w.dollars.used / w.dollars.limit : null;
+	const qLvl = (p) => p >= 90 ? "fail" : p >= 75 ? "warn" : "ok";
+	function qIn(iso) {
+		const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
+		if (!(m > 0)) return "";
+		return m >= 1440 ? Math.floor(m / 1440) + "d " + Math.floor(m % 1440 / 60) + "h" : m >= 60 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m";
+	}
+	function quotaSub(name) {
+		const r = qRes(name);
+		const ws = r && r.status === "ok" ? r.windows.filter((w) => qPct(w) !== null) : [];
+		if (!ws.length) return null;
+		const top = ws.reduce((x, w) => qPct(w) > qPct(x) ? w : x);
+		const pick = ws.filter((w) => w.key === "five_hour" || w.key === "seven_day");
+		return { lvl: qLvl(qPct(top)), sub: (pick.length ? pick : [top]).map((w) => w.label.toLowerCase() + " " + Math.round(qPct(w)) + "%").join(" · ") };
+	}
+	async function checkQuota(name, btn) {
+		const old = btn.textContent;
+		btn.disabled = true;
+		btn.textContent = "Checking…";
+		const r = await post("/api/quota/refresh", name ? { account: name } : {});
+		if (r.ok) quotaData = r.data; else toast("error", "Quota check failed", r.error);
+		await load("accounts", true);
+		if (btn.isConnected) { btn.disabled = false; btn.textContent = old; }
+	}
+	function quotaBlock(a) {
+		if (quotaData.setting === "off") return null;
+		const r = qRes(a.name);
+		const rows = [];
+		for (const w of r ? r.windows : []) {
+			const p = qPct(w);
+			if (p === null) continue;
+			const n = Math.round(p);
+			const m = el("div", { class: "q-meter q-" + qLvl(p), role: "meter", "aria-valuenow": String(n), "aria-valuemin": "0", "aria-valuemax": "100", "aria-label": w.label + " " + n + "% used" });
+			m.style.setProperty("--p", String(Math.min(100, Math.max(0, p))));
+			const t = qIn(w.resets_at);
+			rows.push(el("div", { class: "q-row" }, [el("span", { class: "q-label", text: w.label }), m, el("span", { class: "q-text", text: n + "% used" + (t ? " · resets in " + t : "") })]));
+		}
+		if (r && r.status !== "ok" && r.hint) rows.push(el("div", { class: "msg msg-warn", text: r.hint }));
+		const b = btnDo("Check quota", (x) => checkQuota(a.name, x));
+		if (r && r.fetched_at) b.title = "Last checked " + relTime(r.fetched_at);
+		return el("div", { class: "quota" }, [...rows, b]);
+	}
+
 	function accountCard(a, i, animate) {
 		const st = a.login_status || "never";
 		const head = el("div", { class: "acct-head" }, [
@@ -1301,12 +1310,12 @@
 			acctMenu(a, st),
 		]);
 		const meta = el("div", { class: "acct-meta" }, [
-			metaLine("Login", a.email ? a.email + (a.plan ? " · " + a.plan : "") : "none recorded"),
+			metaLine("Login", a.email ? a.email + ((qRes(a.name) || {}).plan || a.plan ? " · " + ((qRes(a.name) || {}).plan || a.plan) : "") : "none recorded"),
 			metaLine("Last login", lastLoginText(a, st), a.last_login),
 			metaLine("Last used", a.last_used ? relTime(a.last_used) : "not launched yet", a.last_used),
 			metaLine("Runs", a.is_default ? "in the workspace root (plain claude uses it)" : "in parallel: cwm run --account " + a.name),
 		]);
-		const children = [head, meta];
+		const children = [head, meta, quotaBlock(a)];
 		if (st === "failed" || (st === "in_progress" && a.login_error)) {
 			children.push(el("div", { class: "msg msg-error acct-error" }, [
 				"The last login did not finish.",
@@ -1338,7 +1347,12 @@
 		renderBanner(list);
 		const box = content("accounts");
 		const add = $("acct-add-card");
-		box.replaceChildren(el("div", { class: "acct-grid" }, [...list.map((a, i) => accountCard(a, i, animate)), add]));
+		const q = quotaData;
+		const to = (q.suggest || "").split(" ")[0];
+		box.replaceChildren(
+			q.setting === "off" ? el("p", { class: "hint", text: "Quota check is off (Settings)" }) : list.length ? el("div", { class: "acct-tools" }, [btnDo("Check all", (b) => checkQuota("", b))]) : null,
+			q.suggest && list.some((a) => a.name === to && !a.is_default) ? el("div", { class: "msg msg-info acct-error" }, [q.suggest.split(" — ")[0], el("div", { class: "acct-inline" }, [btnDo("Make " + to + " default", (b) => setDefault(to, b), "btn-primary")])]) : null,
+			el("div", { class: "acct-grid" }, [...list.map((a, i) => accountCard(a, i, animate)), add]));
 		add.hidden = false;
 		if (pendingAdd) {
 			const a = list.find((x) => x.name === pendingAdd);
@@ -1498,7 +1512,6 @@
 		});
 	}
 
-	// --- launch.claude (D113, issue #3): which Claude Resume and Start open
 
 	let launchP = null, launchAt = 0;
 	function launchers(fresh) {
@@ -1573,7 +1586,6 @@
 		return r;
 	}
 
-	// --- settings (v0.8, D95): every `cwm config` key, PUT /api/settings
 
 	const PREVIEW = new Set(["features.autostart", "features.open_dashboard_at_login", "features.private_sync"]);
 	const GROUPS = [["sync", "Sync items", "What follows you to your other devices. Off only stops syncing it; nothing is deleted."],
@@ -1596,7 +1608,6 @@
 			$("tab-" + t).hidden = off;
 			document.querySelectorAll('[data-tab-go="' + t + '"]').forEach((b) => { b.hidden = off; });
 		}
-		// J1: Home's Needs attention carries the notice; the banner only when Home is hidden
 		$("migrate-banner").hidden = !v.needs_migration || !display.hidden.includes("home");
 		$("sl-mig").hidden = !v.needs_migration;
 		if (display.hidden.includes(current()) && dashboardVisible()) activate(current());
@@ -1632,7 +1643,6 @@
 	}
 
 	const cardHead = (title, hint, ctl) => el("div", { class: "card-head" }, [el("div", null, [el("h2", { class: "card-title", text: title }), hint ? el("p", { class: "hint" }, [hint].flat()) : null]), ctl]);
-	// a path may wrap only after a separator
 	const pathText = (s) => s.split(/(?<=[/\\])/).flatMap((p, i) => i ? [el("wbr"), p] : [p]);
 
 	function renderSettings(v, lv) {
@@ -1723,7 +1733,6 @@
 		return post("/api/settings", payload, "PUT");
 	}
 
-	// --- migration preview + progress (the terminal-log component)
 
 	let migTo = "";
 	function mlog(kind, text) {
@@ -1804,7 +1813,6 @@
 		$("migrate-review").addEventListener("click", () => openMigration(settings ? settings.mode : "capture"));
 	}
 
-	// --- setup state + wizard
 
 	let state = null;
 	async function refreshState() {
@@ -2059,7 +2067,6 @@
 		}
 	}
 
-	// --- theme + background toggles
 
 	const systemLight = window.matchMedia("(prefers-color-scheme: light)");
 	const THEMES = ["system", "dark", "light"];
@@ -2086,8 +2093,6 @@
 		toast("info", "Theme: " + next + (next === "system" ? " (" + (systemLight.matches ? "light" : "dark") + ")" : ""));
 	}
 
-	// F10 Effects: off (plain), subtle (the look, no motion), full. data-bg
-	// and cwm-bg keep their old on/off meaning; reduced motion caps at subtle.
 	function applyFx(fx, persist) {
 		if (fx !== "off" && fx !== "subtle") fx = "full";
 		root.setAttribute("data-fx", fx);
@@ -2112,8 +2117,6 @@
 		toast("info", "Effects " + fx);
 	}
 
-	// F8: a boot log on the first load of a browser session (Effects: full),
-	// only lines from real responses, gone after 700 ms or any key
 	let bootBox = null, bootOn = false;
 	try { bootOn = root.getAttribute("data-fx") === "full" && !sessionStorage.getItem("cwm-boot"); } catch (e) { /* no storage: no boot log */ }
 	function bootLine(lvl, text) {
@@ -2129,7 +2132,6 @@
 		bootBox.appendChild(el("li", null, [tag(lvl), " " + text]));
 	}
 
-	// F9: KPI values count up (Effects: full, no reduced motion)
 	function countUp(n) {
 		const m = /^(\d+(?:\.\d+)?)(\D*)$/.exec(n.textContent);
 		if (!m || root.getAttribute("data-fx") !== "full" || reduceMotion.matches) return n;
@@ -2156,7 +2158,6 @@
 		fs.querySelectorAll("[data-fx-set]").forEach((b) => b.addEventListener("click", () => applyFx(b.dataset.fxSet, true)));
 	}
 
-	// --- live updates: SSE when the server has /api/events, else polling
 
 	let pollTimer = 0;
 	let liveMode = "init";
@@ -2240,9 +2241,8 @@
 		}
 	}
 
-	// one topic can feed several tabs: Home summarises most of them
 	const TOPIC_TABS = { doctor: ["health", "home"], health: ["health", "home"], sessions: ["sessions", "home"], projects: ["projects"], devices: ["devices", "home"],
-		wip: ["handoff", "home"], accounts: ["accounts", "home"], stats: ["home"], settings: ["settings"] };
+		wip: ["handoff", "home"], accounts: ["accounts", "home"], stats: ["home"], settings: ["settings", "accounts"] };
 	const QUIET = new Set(["ping", "heartbeat", "hello", "keepalive", "open", "connected"]);
 	let pendingTopics = new Set();
 	let eventTimer = 0;
@@ -2335,7 +2335,6 @@
 		});
 	}
 
-	// --- keyboard shortcuts
 
 	function typing(target) {
 		if (!target || !target.tagName) return false;
@@ -2350,7 +2349,6 @@
 		if (!dlg.open) dlg.showModal();
 	}
 
-	// --- header menu (narrow screens)
 
 	function closeMenu(refocus) {
 		const m = $("menu");
@@ -2377,7 +2375,6 @@
 		});
 	}
 
-	// --- command palette (D67): a shell prompt over sections, actions, sessions
 
 	let palReturn = null;
 	let palItems = [];
@@ -2499,7 +2496,6 @@
 		dlg.addEventListener("click", (ev) => { if (ev.target === dlg) closePalette(); });
 	}
 
-	// v0.9 shifted the number keys (Home is 1): say so once per browser.
 	function renumberedToast() {
 		let seen = false;
 		try { seen = localStorage.getItem("cwm-tabs-v09") === "1"; } catch (err) { seen = true; }
@@ -2563,7 +2559,6 @@
 		});
 	}
 
-	// --- stats (v0.7.1, D65)
 
 	const SVGNS = "http://www.w3.org/2000/svg";
 	const RANGES = ["7d", "30d", "90d", "365d", "all"];
@@ -2618,7 +2613,6 @@
 		return n;
 	}
 
-	// H1: "claude-opus-5-5" reads "Opus 5.5"; the id stays in the title
 	function modelLabel(id) {
 		const s = String(id || "");
 		let m = /^claude-(opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(s);
@@ -2715,7 +2709,6 @@
 			const row = i % 7;
 			const mo = dt.getUTCMonth();
 			if (mo !== prevMonth && (dt.getUTCDate() === 1 || i === 0)) {
-				// the label starts on the week column that holds the 1st
 				if (dt.getUTCDate() === 1 && col - lastLabelCol >= 3) {
 					const ml = el("span", { class: "heat-mo", text: MON[mo], "aria-hidden": "true" });
 					ml.style.gridColumn = String(col + 2) + " / span " + Math.max(1, Math.min(3, 53 - col));
@@ -2793,8 +2786,6 @@
 		return card;
 	}
 
-	// H2: input/output and cache differ by orders of magnitude: one 100% bar;
-	// the small part keeps a minimum width; the legend prints each share
 	function tokenSplit(tok) {
 		const card = el("div", { class: "card stats-card sc-kinds" }, [el("h2", { class: "card-title", text: "Token kinds" })]);
 		const all = Math.max(1, tok.total);
@@ -2819,7 +2810,6 @@
 		return card;
 	}
 
-	// H3: scaled min..max so the line uses the whole height, with labels
 	function trend(d) {
 		const days = (d.calendar || []).slice(-30);
 		const card = el("div", { class: "card stats-card sc-trend" }, [el("h2", { class: "card-title", text: "Tokens, last 30 days" })]);
@@ -2827,7 +2817,6 @@
 		const W = 300, H = 120;
 		const vals = days.map((x) => x.tokens);
 		const peak = Math.max(1, ...vals), low = Math.min(...vals);
-		// y from 0 to a round top above the peak (headroom), ticks 0 / half / top
 		const raw = (peak * 1.12) / 2, mag = Math.pow(10, Math.floor(Math.log10(raw)));
 		const step = ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((f) => f * mag >= raw) || 10) * mag, top = step * 2;
 		const y = (v) => (H - (v / top) * H).toFixed(1);
@@ -2899,7 +2888,6 @@
 		});
 	}
 
-	// --- About (D69): neofetch layout + release graph
 
 	const SWATCHES = ["bg", "surface-2", "text", "muted", "accent", "accent-2", "magenta", "warn", "fail"];
 	let aboutData = null;
@@ -3001,7 +2989,6 @@
 		});
 	}
 
-	// --- statusline (D67)
 
 	function versionLabel(v) {
 		const ver = String(v.version || "").replace(/^v/, "");
@@ -3021,8 +3008,6 @@
 		return Math.floor(h / 24) + "d" + (h % 24) + "h";
 	}
 
-	// E: a live tmux/powerline status line. Segments are fed by the loaders
-	// that already run (health badge, accounts, devices); no extra polling.
 	let agentInfo = null;
 	const slTag = (lvl) => el("span", { class: "sl-tag boot-" + lvl, "aria-hidden": "true", text: BOOT[lvl] });
 	function slSeg(id, lvl, text, label) {
@@ -3053,7 +3038,6 @@
 	}
 	let slFeedsAt = 0;
 	async function slFeeds(force) {
-		// only when no loader on screen feeds them (Home, Accounts, Devices do)
 		if (!force && (Date.now() - slFeedsAt < 10000 || ["home", "accounts", "devices"].includes(current()))) return;
 		slFeedsAt = Date.now();
 		const [acc, dev] = await Promise.all([api("/api/accounts"), api("/api/devices")]);
@@ -3064,7 +3048,6 @@
 		const t = new Date();
 		$("sl-clock").textContent = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
 		if (agentInfo) {
-			// P4b: one tick feeds the status line and Home's Agent tile
 			upNow = uptime(agentInfo.started);
 			document.querySelectorAll("[data-up]").forEach((n) => {
 				n.textContent = "up " + upNow;
@@ -3100,7 +3083,6 @@
 		slFeeds(true);
 	}
 
-	// --- boot
 
 	document.addEventListener("DOMContentLoaded", async () => {
 		wireToggles();

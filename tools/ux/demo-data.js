@@ -28,6 +28,15 @@ fs.writeFileSync(path.join(acct("work"), ".credentials.json"), "{}");
 fs.utimesSync(path.join(acct("work"), ".credentials.json"), credsAt, credsAt);
 fs.writeFileSync(path.join(acct("work"), ".claude.json"), JSON.stringify({ oauthAccount: { accountUuid: "demo-uuid-work", emailAddress: "dev@example.com" } }));
 fs.writeFileSync(path.join(acct("personal"), ".claude.json"), JSON.stringify({ oauthAccount: { accountUuid: "demo-uuid-personal", emailAddress: "me@example.org" } }));
+// quota cache (internal/quota Result JSON): meters and the switch banner without network
+const ahead = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const win = (key, label, pct, hrs, period) => ({ key, label, used_percent: pct, has_percent: true, resets_at: ahead(hrs), period_hours: period });
+const qres = (account, plan, ws) => ({ account, plan, status: "ok", hint: "", windows: ws, fetched_at: new Date().toISOString() });
+fs.mkdirSync(path.join(C, "state"), { recursive: true });
+fs.writeFileSync(path.join(C, "state", "quota.json"), JSON.stringify({ accounts: {
+  work: qres("work", "Max 20x", [win("five_hour", "5-hour", 94, 2.2, 5), win("seven_day", "Weekly", 41, 80, 168), win("seven_day_opus", "Weekly Opus", 12, 80, 168)]),
+  personal: qres("personal", "Pro", [win("five_hour", "5-hour", 12, 3.5, 5), win("seven_day", "Weekly", 20, 96, 168)]),
+} }, null, 2));
 fs.writeFileSync(path.join(C, "config.toml"), `version = 1
 default_account = "work"
 link_mode = "auto"
