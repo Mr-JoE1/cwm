@@ -97,6 +97,13 @@ const (
 	UpdateCheckOff    = "off"
 )
 
+// Quota-check settings (D129).
+const (
+	QuotaCheckManual = "manual"
+	QuotaCheckAuto   = "auto"
+	QuotaCheckOff    = "off"
+)
+
 // Features is the [features] table. Every switch is honoured (SPEC-V0.8
 // Modes): a switch that did nothing would be a lie in the Settings tab.
 type Features struct {
@@ -107,6 +114,9 @@ type Features struct {
 	OpenDashboardAtLogin bool   `toml:"open_dashboard_at_login"`
 	PrivateSync          bool   `toml:"private_sync"`
 	UpdateCheck          string `toml:"update_check"`
+	// QuotaCheck: manual (default) | auto | off. Contacts api.anthropic.com
+	// with the user's own login (D129).
+	QuotaCheck string `toml:"quota_check"`
 	// PathMirror keeps sessions from other devices resumable here when the
 	// same repo sits at a different path (D91); capture mode only.
 	PathMirror bool `toml:"path_mirror"`
@@ -120,7 +130,7 @@ type Features struct {
 // no browser at login, public Syncthing discovery, a manual update check;
 // v0.8 adds path mirroring, on; v0.9.3 Code-tab sharing, on.
 func DefaultFeatures() Features {
-	return Features{Hooks: true, HandoffPush: true, Stats: true, Autostart: true, UpdateCheck: UpdateCheckManual, PathMirror: true, DesktopSessionShare: true}
+	return Features{Hooks: true, HandoffPush: true, Stats: true, Autostart: true, UpdateCheck: UpdateCheckManual, QuotaCheck: QuotaCheckManual, PathMirror: true, DesktopSessionShare: true}
 }
 
 // Tabs are the dashboard tab ids, in order. v0.9 (D105): Home replaced
@@ -226,6 +236,13 @@ func (c *Config) normalize() error {
 	default:
 		return fmt.Errorf("invalid features.update_check %q (want manual or off)", c.Features.UpdateCheck)
 	}
+	switch c.Features.QuotaCheck {
+	case "":
+		c.Features.QuotaCheck = QuotaCheckManual
+	case QuotaCheckManual, QuotaCheckAuto, QuotaCheckOff:
+	default:
+		return fmt.Errorf("invalid features.quota_check %q (want manual, auto or off)", c.Features.QuotaCheck)
+	}
 	if c.Launch.Claude == "" {
 		c.Launch.Claude = LaunchAuto
 	}
@@ -292,6 +309,7 @@ func Keys() []KeyInfo {
 		KeyInfo{Name: "features.open_dashboard_at_login", Kind: KindBool, Default: "false", Help: "open the dashboard in the browser when the agent starts at login"},
 		KeyInfo{Name: "features.private_sync", Kind: KindBool, Default: "false", Help: "Syncthing without global discovery or relays; pair devices by address"},
 		KeyInfo{Name: "features.update_check", Kind: KindEnum, Choices: []string{UpdateCheckManual, UpdateCheckOff}, Default: UpdateCheckManual, Help: "manual: a check-for-updates button in About; off: no button, never asks"},
+		KeyInfo{Name: "features.quota_check", Kind: KindEnum, Choices: []string{QuotaCheckManual, QuotaCheckAuto, QuotaCheckOff}, Default: QuotaCheckManual, Help: "manual: check each account's plan usage when asked (contacts api.anthropic.com with your own login, like Claude Code); auto: also refresh every 10 min while the dashboard is open; off: never"},
 		KeyInfo{Name: "features.path_mirror", Kind: KindBool, Default: "true", Help: "capture mode: copy sessions from other devices under this machine's folder for the same repo, so plain claude --resume finds them"},
 		KeyInfo{Name: "features.desktop_session_share", Kind: KindBool, Default: "true", Help: "list every account's Claude-app Code-tab sessions under the account the app is signed in to (add-only; index entries only)"},
 		KeyInfo{Name: "display.hidden_tabs", Kind: KindList, Choices: tabsExceptSettings(), Default: "", Help: "tabs the dashboard hides (a comma-separated list from the CLI)"},
@@ -346,6 +364,8 @@ func (c *Config) Get(name string) (string, error) {
 		return strconv.FormatBool(f.PrivateSync), nil
 	case "features.update_check":
 		return f.UpdateCheck, nil
+	case "features.quota_check":
+		return f.QuotaCheck, nil
 	case "features.path_mirror":
 		return strconv.FormatBool(f.PathMirror), nil
 	case "features.desktop_session_share":
@@ -409,6 +429,8 @@ func (c *Config) Set(name, value string) error {
 		f.PrivateSync = b
 	case "features.update_check":
 		f.UpdateCheck = value
+	case "features.quota_check":
+		f.QuotaCheck = value
 	case "features.path_mirror":
 		f.PathMirror = b
 	case "features.desktop_session_share":
