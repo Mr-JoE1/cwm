@@ -17,6 +17,22 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of cwm is this about?
+      options:
+        - Sync
+        - Accounts & login
+        - Desktop app
+        - Windows-specific
+        - Dashboard
+        - Install & update
+        - Other
+    validations:
+      required: false
+
   - type: textarea
     id: more
     attributes:

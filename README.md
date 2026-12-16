@@ -12,7 +12,7 @@
 
 <p><strong>Your Claude Code workspace on every device, under any account.</strong></p>
 
-<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="60" width="257"></a>
+<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="docs/img/bmc-button.png" alt="Buy me a coffee" height="60"></a>
 
 <p>Every Claude Code session, memory, skill and MCP server on this machine,<br>synced peer-to-peer between your machines and independent of any login.</p>
 
@@ -215,6 +215,13 @@ Details: [Device sync](https://github.com/Mr-JoE1/cwm/wiki/Device-Sync).
 
 Details: [Privacy & Data](https://github.com/Mr-JoE1/cwm/wiki/Privacy-and-Data) · [Security Model](https://github.com/Mr-JoE1/cwm/wiki/Security-Model). Found a vulnerability? Please report it privately, as described in **[SECURITY.md](SECURITY.md)**.
 
+## Community & help
+
+- **Questions:** ask in [Discussions › Q&A](https://github.com/Mr-JoE1/cwm/discussions/categories/q-a).
+- **Say hi / show your setup:** [Show your setup](https://github.com/Mr-JoE1/cwm/discussions/5).
+- **Bugs:** [open a new issue](https://github.com/Mr-JoE1/cwm/issues/new/choose). Run `cwm debug` first and paste it; it's redacted.
+- **Security:** report it privately through a [security advisory](https://github.com/Mr-JoE1/cwm/security/advisories/new).
+
 ## Contributing
 
 Bug reports, ideas, docs fixes and pull requests are welcome. For a bug, click **report a bug** in the dashboard: it copies the redacted debug report and opens the form (or run `cwm debug --copy`). Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -226,7 +233,7 @@ you can [**buy me a coffee ☕**](https://buymeacoffee.com/mrjo3) — it funds t
 and filing good bug reports helps just as much.
 
 <div align="center">
-<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54" width="231"></a>
+<a href="https://buymeacoffee.com/mrjo3" target="_blank"><img src="docs/img/bmc-button.png" alt="Buy me a coffee" height="54"></a>
 </div>
 
 ## Credits
@@ -246,6 +253,6 @@ MIT, see [LICENSE](LICENSE). The dashboard bundles [JetBrains Mono](https://gith
 
 **If cwm saves you time, please [⭐ star the repo](https://github.com/Mr-JoE1/cwm/stargazers).** It helps others find it.
 
-Designed &amp; developed by **Maher**<br> [GitHub](https://github.com/Mr-JoE1) · [X](https://x.com/MrJ0_3) · [LinkedIn](https://www.linkedin.com/in/mr-joe1)
+Designed &amp; developed by **Maher**<br> [GitHub](https://github.com/Mr-JoE1) · [X](https://x.com/MrJ0_3)
 
 </div>

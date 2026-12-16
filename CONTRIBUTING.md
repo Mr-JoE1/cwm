@@ -13,6 +13,9 @@ security problems privately ([SECURITY.md](SECURITY.md)), never in public issues
 
 ## Before you start
 
+Questions → [Discussions Q&A](https://github.com/Mr-JoE1/cwm/discussions/categories/q-a); bugs → the [issue form](https://github.com/Mr-JoE1/cwm/issues/new/choose); first PR? Look for [`good first issue`](https://github.com/Mr-JoE1/cwm/labels/good%20first%20issue).
+Development targets the `dev` branch; open pull requests against `dev`.
+
 - **Bugs:** in the dashboard click **report a bug**: it copies the redacted debug report
   and opens the [bug report form](https://github.com/Mr-JoE1/cwm/issues/new?template=bug_report.yml).
   The form asks one thing, "What went wrong?"; paste the debug logs below it (or run
@@ -76,7 +79,7 @@ bash scripts/test-install.sh
 
 ## Pull request checklist
 
-- [ ] Branch from `main` (`feat/…`, `fix/…`, `docs/…`); one logical change per commit
+- [ ] Branch from `dev` and open the PR against `dev` (`feat/…`, `fix/…`, `docs/…`); one logical change per commit
 - [ ] Title and commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`
 - [ ] The gate above is green locally; CI is green on ubuntu and windows
 - [ ] Tests added or updated
