@@ -720,12 +720,9 @@
 			const d = acc.data.find((a) => a.is_default);
 			if (!d) tiles.push(tile("warn", "Account", "no account yet", "add one on Accounts", "accounts"));
 			else {
-				const st = d.login_status || "never";
 				const noCl = doc.ok && Array.isArray(doc.data) && doc.data.some((c) => c.name === "claude" && level(c) === "fail");
-				const qs = quotaSub(d.name); // quota wins, even without claude: Health already reports that
-				tiles.push(qs ? tile(qs.lvl, "Account", d.name, qs.sub, "accounts")
-					: noCl && st === "done" ? tile("warn", "Account", d.name, "logged in · claude not found", "health")
-					: tile(st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "Account", d.name, (LOGIN_PILL[st] || ["", st])[1], "accounts"));
+				const al = acctLevel(d, quotaData, noCl);
+				tiles.push(tile(al.lvl, "Account", d.name, al.sub, al.go));
 			}
 		} else tiles.push(tile("warn", "Account", "unknown", acc.error, "accounts"));
 		if (ag.ok && ag.data) {
@@ -1263,7 +1260,7 @@
 		if (r.ok && r.data) quotaData = r.data;
 		return quotaData;
 	}
-	const qRes = (name) => quotaData.results.find((x) => x.account === name);
+	const qRes = (name, q) => (q || quotaData).results.find((x) => x.account === name);
 	const qPct = (w) => w.has_percent ? w.used_percent : w.dollars && w.dollars.limit > 0 ? 100 * w.dollars.used / w.dollars.limit : null;
 	const qLvl = (p) => p >= 90 ? "fail" : p >= 75 ? "warn" : "ok";
 	function qIn(iso) {
@@ -1271,8 +1268,15 @@
 		if (!(m > 0)) return "";
 		return m >= 1440 ? Math.floor(m / 1440) + "d " + Math.floor(m % 1440 / 60) + "h" : m >= 60 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m";
 	}
-	function quotaSub(name) {
-		const r = qRes(name);
+	function acctLevel(d, q, noCl) {
+		const st = d.login_status || "never";
+		const qs = quotaSub(d.name, q); // quota wins, even without claude: Health already reports that
+		if (qs) return { lvl: qs.lvl, sub: qs.sub, quota: true, go: "accounts" };
+		if (noCl && st === "done") return { lvl: "warn", sub: "logged in · claude not found", go: "health" };
+		return { lvl: st === "done" ? "ok" : st === "failed" ? "fail" : "warn", sub: (LOGIN_PILL[st] || ["", st])[1], go: "accounts" };
+	}
+	function quotaSub(name, q) {
+		const r = qRes(name, q);
 		const ws = r && r.status === "ok" ? r.windows.filter((w) => qPct(w) !== null) : [];
 		if (!ws.length) return null;
 		const top = ws.reduce((x, w) => qPct(w) > qPct(x) ? w : x);
@@ -3032,9 +3036,8 @@
 	function slAccount(list) {
 		const d = list.find((a) => a.is_default);
 		if (!d) return slSeg("sl-acct", "warn", "no account", "Accounts: no account yet");
-		const st = d.login_status || "never";
-		const noCl = st === "done" && state && state.claude && !state.claude.found;
-		slSeg("sl-acct", noCl ? "warn" : st === "done" ? "ok" : st === "failed" ? "fail" : "warn", "account " + d.name, "Default account " + d.name + ": " + (noCl ? "logged in · claude not found" : (LOGIN_PILL[st] || ["", st])[1]));
+		const al = acctLevel(d, quotaData, !!(state && state.claude && !state.claude.found));
+		slSeg("sl-acct", al.lvl, "account " + d.name + (al.quota ? " · " + al.sub.split(" · ")[0] : ""), "Default account " + d.name + ": " + al.sub);
 	}
 	function slSync(r) {
 		if (!r.ok) return slSeg("sl-sync", r.status === 503 ? "warn" : "skip", "sync ?", "Devices: Syncthing is not reachable");
