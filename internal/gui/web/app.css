@@ -1049,7 +1049,9 @@ label.set-row { cursor:pointer }
 .set-text { display:grid;gap:2px;min-width:0 }
 .set-key { font:600 var(--fs-md) var(--font-mono);color:var(--text-strong) }
 .set-help { color:var(--muted);font:var(--fs-sm)/1.45 var(--font-sans) }
+.set-row.is-na { border-style:dashed;background:transparent }
 .set-row.is-na .set-key { color:var(--muted) }
+.set-row.is-na input { border-color:var(--line) }
 .set-ctl { flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;width:112px;height:32px;color:var(--muted);font:var(--fs-sm) var(--font-mono) }
 .set-sw { display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;border-radius:var(--r-sm);background:none;cursor:pointer }
 .set-tabs { display:grid;grid-template-columns:repeat(auto-fill, minmax(124px, 1fr));gap:0 8px;flex:1 1 100% }
@@ -1227,7 +1229,7 @@ label.set-row { cursor:pointer }
 .with-btn { width:24px;height:28px;font:var(--fs-sm)/1 var(--font-mono);border-radius:var(--r-sm) }
 .with-menu { position:fixed;right:auto;min-width:240px;max-width:min(340px, calc(100vw - 16px)) }
 .with-menu .menu-item { display:grid;justify-content:start;gap:2px;padding:6px 10px;line-height:1.3 }
-.with-menu .menu-item[disabled] { color:var(--muted);cursor:default;background:none }
+.with-menu .menu-item[disabled] { color:var(--muted);cursor:not-allowed;background:none }
 .with-why { color:var(--muted);font:var(--fs-sm)/1.35 var(--font-sans) }
 .set-col { flex-direction:column;align-items:stretch }
 .launch-opts { display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:8px;min-width:0 }
@@ -1237,7 +1239,8 @@ label.set-row { cursor:pointer }
 .launch-opt input:focus-visible { outline:2px solid var(--accent);outline-offset:2px }
 .launch-opt.is-na, .launch-opt.is-na * { cursor:not-allowed }
 .launch-opt.is-na .set-key { color:var(--muted);font-weight:400 }
-.launch-opt.is-na input { border-style:dashed }
+.launch-opt.is-na { border-style:dashed;background:transparent }
+.launch-opt.is-na input { border-style:dashed;border-color:var(--line) }
 .launch-opt.is-na input:checked { border-color:var(--warn);background:none;box-shadow:none }
 .launch-why { display:flex;gap:6px;margin-top:4px;color:var(--muted);font-size:var(--fs-sm) }
 .launch-why .boot, .launch-warn .boot { font-size:var(--fs-sm) }

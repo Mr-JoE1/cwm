@@ -1217,7 +1217,7 @@
 
 	function lastLoginText(a, st) {
 		if (a.last_login) return relTime(a.last_login);
-		if (st === "done") return "logged in, time unknown";
+		if (st === "done") return "unknown (before cwm tracked it)";
 		return st === "never" ? "never" : "unknown";
 	}
 
