@@ -894,14 +894,14 @@
 	const fails = (list) => list.filter((c) => level(c) === "fail");
 	const soleClaude = (list) => { const f = fails(list); return f.length === 1 && f[0].name === "claude"; }; // only claude failing: a next step
 	function healthSum(list) {
-		const n = { ok: 0, warn: 0, fail: 0 };
+		const n = { ok: 0, warn: 0, fail: 0 }, skip = list.filter((c) => level(c) === "skip").length;
 		for (const c of list) { const l = level(c); if (l in n) n[l]++; }
 		const bad = n.fail + n.warn, counted = bad + n.ok;
 		const nx = soleClaude(list) ? 1 : 0;
 		n.fail -= nx;
 		const parts = [n.fail ? n.fail + " failed" : "", nx ? "1 next step" : "", n.warn ? plural(n.warn, "warning") : ""].filter(Boolean);
 		return { lvl: n.fail ? "fail" : n.warn || nx ? "warn" : "ok", bad: bad, counted: counted, passed: n.ok,
-			text: bad ? units(parts.join(" · ")) : "all " + counted + " checks passed", sub: n.ok + " of " + counted + " checks passed" };
+			text: bad ? units(parts.join(" · ")) : "all " + counted + " checks passed", sub: n.ok + " ok" + (skip ? " · " + skip + " skipped" : "") };
 	}
 
 	function fixCommand(c, fallback) {
