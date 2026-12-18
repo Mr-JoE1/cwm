@@ -116,6 +116,7 @@ assert_file_contains "repos.tsv records alpha<TAB>origin" "$HOME/.claude-me/repo
 [[ "$(wc -l < "$HOME/.claude-me/repos.tsv")" -eq 1 ]] && ok "repos.tsv deduped on re-run" || bad "repos.tsv deduped on re-run"
 
 echo "== 3. session-end hook (WIP auto-push) =="
+HEAD_BEFORE=$(git -C "$ALPHA" rev-parse HEAD)
 if (cd "$ALPHA" && bash "$HOME/.claude-me/hooks/session-end.sh"); then ok "session-end exits 0 (dirty)"; else bad "session-end exits 0 (dirty)"; fi
 if git --git-dir="$BARE" rev-parse --verify --quiet "refs/heads/sync/$HOST" >/dev/null; then
     ok "bare origin has branch sync/$HOST"
@@ -124,6 +125,8 @@ else
 fi
 [[ "$(git --git-dir="$BARE" show "sync/$HOST:wip.txt" 2>/dev/null || true)" == "dirty wip" ]] \
     && ok "WIP file present in sync/$HOST tree" || bad "WIP file present in sync/$HOST tree"
+[[ "$(git -C "$ALPHA" rev-parse HEAD)" == "$HEAD_BEFORE" && "$(git -C "$ALPHA" status --porcelain)" == *wip.txt* ]] \
+    && ok "hook leaves the user's HEAD unchanged and wip.txt uncommitted" || bad "hook leaves the user's HEAD unchanged and wip.txt uncommitted"
 if (cd "$ALPHA" && bash "$HOME/.claude-me/hooks/session-end.sh"); then ok "session-end exits 0 on clean tree (no-op)"; else bad "session-end exits 0 on clean tree (no-op)"; fi
 
 echo "== 4. cl <name> (wrapper → cwm): clone on demand + resume =="
