@@ -357,7 +357,7 @@ tr.reveal, .check.reveal { animation:row-in 360ms var(--ease) both;animation-del
 	.sessions .c-msgs { width:76px }
 	.sessions .c-id { width:104px }
 	.sessions .c-when { width:84px }
-	.sessions .c-act { width:136px }
+	.sessions .c-act { width:144px }
 	.sessions .s-proj, .s-ptext { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 }
 @media (min-width: 721px) and (max-width: 1100px) { .sessions .c-proj { width:20% } .sessions .c-br { width:15% } .sessions .c-id { width:0 } }
