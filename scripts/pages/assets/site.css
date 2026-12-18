@@ -167,6 +167,8 @@ pre code { color: inherit; font-size: inherit; overflow-wrap: normal; white-spac
 .support-in > div { max-width: 60ch; }
 .support-in p { color: var(--muted); }
 .support-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 0; }
+.help-links { flex-basis: 100%; margin: 0; font-size: 15px; }
+.help-links a { color: var(--link); }
 .bmc { display: inline-block; border-radius: 10px; }
 .bmc img { width: 218px; height: 61px; }
 

@@ -168,6 +168,7 @@ func (s *Server) serveEvents(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			cur := s.snapshot()
+			s.autoQuota()
 			if prev.Stats == "" {
 				prev.Stats = cur.Stats // adopt the first fingerprint silently
 			}

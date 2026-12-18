@@ -140,6 +140,39 @@ details. Decisions are binding until superseded by a newer entry.
     account.
   - **Then** D122's terminal fallback becomes "switch the app to X?" in
     the dashboard and `cwm run --with desktop --switch`.
+- **D129: v0.9.4 — per-account quota check.** `cwm account quota [name]
+  [--json] [--force]` shows how much of each account's plan is used.
+  - **Where it talks.** Only `api.anthropic.com`, with the user's own
+    login: `GET /api/oauth/usage` (windows: 5-hour, weekly, per-model
+    weekly, extra usage, dollar pools; unknown keys with `utilization`
+    are shown generically) and `GET /api/oauth/profile` (the plan name
+    only: no e-mail, name or uuid is ever decoded). The same server
+    Claude Code already uses; nothing goes anywhere else, so "no
+    telemetry" stays true. Redirects are not followed.
+  - **Manual by default.** `features.quota_check` = `manual` (default:
+    only when the user asks) | `auto` (the dashboard may refresh every
+    10 min while open) | `off` (no calls, the CLI says how to turn it on).
+    A 60 s per-account floor between fetches; `--force` bypasses it.
+  - **Never refreshes.** Refreshing rotates the refresh token and would
+    fight `accounts.Reconcile` (D126) and the live login. An `expiresAt`
+    in the past is status `expired` with no network call, and the hint
+    says to start claude once with that account. 401/403 = `auth`,
+    429 = `rate_limited` (Retry-After), network error = `offline`. The
+    default account's login is read from the live location after a
+    Reconcile; any other from its vault entry. Only `accessToken`,
+    `expiresAt` and `subscriptionType` are read; the token is held in
+    memory and never appears in a result, hint, log, cache, API answer,
+    `--json` or the debug bundle (hints are fixed strings).
+  - **Machine-local cache.** `~/.cwm/state/quota.json`, 0600, never
+    synced (the sync root is the workspace, not `~/.cwm`); per account:
+    status, plan, windows, extra-usage summary, fetched-at.
+  - **The switch tip.** When the default account's 5-hour or weekly
+    window is at 90% or more and another of the user's accounts is under
+    50%, the CLI suggests `cwm account use` or `cwm run --account`.
+  - **Debug bundle.** A `== quota ==` section from the cache (no network).
+  - **Reference.** The endpoint research is credited to CLIProxyAPI /
+    Cli-Proxy-API-Management-Center (MIT); no code was taken. The
+    dashboard and API follow in a later stage.
 
 ## 2026-11-27 (v0.9.2 — desktop hand-off, desktop sign-in, WIP snapshot; SPEC-V0.9 "v0.9.2")
 

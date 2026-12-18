@@ -305,7 +305,7 @@ func TestDoctorLegacySessionFolders(t *testing.T) {
 	Run(&out, root, false)
 	got := out.String()
 	// The legacy folders are a warning; the only FAIL is the missing claude (D75).
-	if n := strings.Count(got, "FAIL: "); n != 1 || !strings.Contains(got, "FAIL: claude not found") || !strings.Contains(got, "warn: unpinned session folders") {
+	if n := strings.Count(got, "FAIL: "); n != 1 || !strings.Contains(got, "FAIL: needs Claude Code — this is the first step") || !strings.Contains(got, "warn: unpinned session folders") {
 		t.Fatalf("legacy folders must warn, not fail:\n%s", got)
 	}
 	if !strings.Contains(got, "-Users-x-legacy") || !strings.Contains(got, "plain claude") {
@@ -343,8 +343,11 @@ func TestDoctorClaudeNotOnPath(t *testing.T) {
 	if Run(&out, root, false) {
 		t.Errorf("no verified claude at all is a FAIL (D75), so Run must report unhealthy:\n%s", out.String())
 	}
-	if !strings.Contains(out.String(), "FAIL: claude not found. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH") {
+	if !strings.Contains(out.String(), "FAIL: needs Claude Code — this is the first step, not a broken install. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH") {
 		t.Errorf("output missing claude-not-found FAIL:\n%s", out.String())
+	}
+	if !strings.Contains(out.String(), "open Claude Code once from VS Code or the Claude desktop app, then run cwm doctor again. Install: ") {
+		t.Errorf("output missing the guided next step:\n%s", out.String())
 	}
 }
 
@@ -366,12 +369,13 @@ func TestDoctorClaudeOffPath(t *testing.T) {
 	var out strings.Builder
 	Run(&out, root, false)
 	got := out.String()
-	want := "ok:   claude 2.1.300 at " + filepath.Join(home, ".local", "bin", "claude")
+	// P1: paths show ~; the copy-paste hint uses $HOME (~ does not expand in quotes).
+	want := "ok:   claude 2.1.300 at " + claudepaths.Tilde(filepath.Join(home, ".local", "bin", "claude"))
 	if !strings.Contains(got, want) {
 		t.Errorf("output missing %q:\n%s", want, got)
 	}
-	hint := `echo 'export PATH="` + filepath.Join(home, ".local", "bin") + `:$PATH"' >> ~/`
-	bin := "warn: claude binary: " + filepath.Join(home, ".local", "bin", "claude") + " (source: standalone install, found in a well-known install folder, verified: 2.1.300 (Claude Code)) — its folder is not on PATH"
+	hint := `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/`
+	bin := "warn: claude binary: " + claudepaths.Tilde(filepath.Join(home, ".local", "bin", "claude")) + " (source: standalone install, found in a well-known install folder, verified: 2.1.300 (Claude Code)) — its folder is not on PATH"
 	if !strings.Contains(got, bin) || !strings.Contains(got, hint) {
 		t.Errorf("output missing the PATH hint %q:\n%s", hint, got)
 	}
@@ -832,7 +836,7 @@ func TestDoctorUnverifiedClaude(t *testing.T) {
 	t.Setenv("PATH", bin)
 	var out strings.Builder
 	Run(&out, root, false)
-	want := "FAIL: claude not found. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH. 1 candidate(s) found but not Claude Code: " + filepath.Join(bin, "claude") + ": no Claude Code version line in its --version output — install Claude Code: "
+	want := "FAIL: needs Claude Code — this is the first step, not a broken install. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH. 1 candidate(s) found but not Claude Code: " + filepath.Join(bin, "claude") + ": no Claude Code version line in its --version output. Install it, or open Claude Code once from VS Code or the Claude desktop app, then run cwm doctor again. Install: "
 	if !strings.Contains(out.String(), want) {
 		t.Errorf("output missing %q:\n%s", want, out.String())
 	}
@@ -874,6 +878,55 @@ func isolatedRoot(t *testing.T) string {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "config.toml"), "mode = \"isolated\"\n")
 	return root
+}
+
+// P1: no doctor line may print the absolute home path (a public bug report
+// must never carry a user name). The cwm root lives under the temp HOME, so
+// every workspace path would leak it if it were not rendered with ~.
+func TestDoctorNoAbsoluteHome(t *testing.T) {
+	noClaude(t)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	root := filepath.Join(home, ".cwm")
+	t.Setenv("CWM_HOME", root)
+	// A fresh init layout: workspace + logs, nothing else.
+	writeFile(t, filepath.Join(root, "config.toml"), "mode = \"isolated\"\n")
+	if err := os.MkdirAll(filepath.Join(root, "workspace"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	var out strings.Builder
+	Run(&out, root, false)
+	for _, line := range strings.Split(out.String(), "\n") {
+		if strings.Contains(line, home) || strings.Contains(filepath.ToSlash(line), filepath.ToSlash(home)) {
+			t.Errorf("doctor line leaks the absolute home %q:\n%s", home, line)
+		}
+	}
+	if !strings.Contains(out.String(), "~") {
+		t.Errorf("expected ~ paths in the report:\n%s", out.String())
+	}
+}
+
+// P1: with no claude the only FAIL is a guided next step; the summary says so.
+func TestDoctorClaudeOnlyFailNextStep(t *testing.T) {
+	list := []Check{
+		{Name: "claude", Status: StatusFail, Detail: claudeNeededPrefix + " x. Install: y"},
+		{Name: "workspace", Status: StatusOK, Detail: "ok"},
+	}
+	var out strings.Builder
+	if Render(&out, list) {
+		t.Error("Render must still report a failure (exit 1 contract)")
+	}
+	if !strings.Contains(out.String(), "doctor: 1 ok, 0 warn, 1 fail — next step: install Claude Code (above)\n") {
+		t.Errorf("summary missing the next-step suffix:\n%s", out.String())
+	}
+	list = append(list, Check{Name: "workspace", Status: StatusFail, Detail: "missing"})
+	out.Reset()
+	Render(&out, list)
+	if strings.Contains(out.String(), "next step") {
+		t.Errorf("a second fail must drop the suffix:\n%s", out.String())
+	}
 }
 
 // A service-started agent may not have cwm on its PATH. The bare

@@ -5,14 +5,8 @@ security reports seriously. Thank you for helping keep its users safe.
 
 ## Supported versions
 
-cwm is pre-1.0. Security fixes go into `main` and ship in the next release.
-Only the latest release line gets them.
-
-| Version | Supported |
-|---|---|
-| `main` (v0.6 + v0.7, not yet tagged) | ✅ |
-| latest release (currently v0.5.x) | ✅ |
-| older releases (< v0.5) | ❌ upgrade first |
+cwm is pre-1.0: only the latest release gets security fixes; upgrade first
+(`cwm update` or the install one-liner).
 
 ## Reporting a vulnerability
 

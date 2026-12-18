@@ -1,9 +1,7 @@
-/* cwm dashboard (v0.7 "cyber") — design tokens, two themes. v0.9: one
-   self-hosted font, JetBrains Mono (SIL OFL 1.1, see fonts/OFL.txt). */
+/* cwm dashboard: design tokens, two themes */
 @font-face { font-family:"JetBrains Mono";src:url("/fonts/jetbrains-mono-400.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap }
 @font-face { font-family:"JetBrains Mono";src:url("/fonts/jetbrains-mono-700.woff2") format("woff2");font-weight:700 800;font-style:normal;font-display:swap }
 
-/* Tokens (v0.7.2, D68): the designer's §2.4 set. Type scale, spacing and */
 
 :root {
 	--font-mono:"JetBrains Mono", ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
@@ -15,7 +13,6 @@
 	--t-fast:140ms;
 	--t-med:260ms;
 	--statusline-h:28px;
-	/* aliases (v0.7.1 names) */
 	--radius:var(--r-lg);
 	--radius-sm:var(--r-sm);
 	--gap:var(--s5);
@@ -64,7 +61,6 @@
 	--scan:rgba(0, 0, 0, .22);
 	--scan-opacity:.28;
 	--content-veil:rgba(5, 8, 13, .55);
-	/* heatmap: 5 steps from surface-2 to accent-fill; empty is its own grey */
 	--heat-0: #1b2633;
 	--heat-1: #0b4a3a;
 	--heat-2: #057150;
@@ -72,7 +68,6 @@
 	--heat-4: #00c97b;
 	--chart-billed:#00e5ff;
 	--chart-cache:#b07cff;
-	/* canvas palette (read by bg.js) */
 	--bg-node:0, 255, 156;
 	--bg-link:0, 229, 255;
 	--bg-glitch:255, 60, 216;
@@ -164,7 +159,8 @@ body {
 .shell { position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column }
 
 code, kbd, .mono { font-family:var(--font-mono);font-size:var(--fs-md) }
-code { color:var(--code) }
+code { color:var(--code);white-space:nowrap }
+pre code { white-space:pre-wrap;overflow-wrap:anywhere }
 kbd {
 	display:inline-block;min-width:1.6em;padding:0 .4em;text-align:center;
 	border:1px solid var(--control-line);border-bottom-width:2px;border-radius:var(--r-xs);
@@ -176,10 +172,8 @@ kbd {
 }
 svg { flex-shrink:0 }
 .sprite { position:absolute;width:0;height:0;overflow:hidden }
-/* sprite icons: 16-unit grid, 1.5 stroke, round caps, currentColor */
 .i { width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round }
 
-/* --- header */
 
 .top {
 	display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
@@ -224,7 +218,6 @@ svg { flex-shrink:0 }
 .seg-btn:hover, .icon-btn:hover { color:var(--text) }
 .seg-btn[aria-pressed="true"] { background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line-strong) }
 
-/* --- buttons, inputs */
 
 .btn {
 	display:inline-flex;align-items:center;gap:7px;
@@ -256,12 +249,10 @@ svg { flex-shrink:0 }
 .input:focus, .filter:focus { border-color:var(--line-strong) }
 .input-wide { width:560px }
 
-/* --- banner, tabs, panels */
 
 .banner { margin:16px var(--gap) 0;padding:12px 16px;border-radius:var(--radius) }
 .banner-error { background:var(--fail-soft);color:var(--fail);border:1px solid var(--fail) }
 
-/* tmux window list (D67): [cwm] 1:sessions 2:projects … 7:stats* */
 .tabbar {
 	position:relative;z-index:4;display:flex;align-items:stretch;gap:var(--s2);
 	padding:6px var(--gap) 0;background:var(--surface-solid);
@@ -299,13 +290,11 @@ svg { flex-shrink:0 }
 .tab-pal:hover { color:var(--text) }
 
 main { position:relative;padding:22px var(--gap) calc(var(--statusline-h) + var(--s6));flex:1;width:100%;max-width:1440px;margin:0 auto }
-/* A veil between the animated canvas and the content column: hints and */
 main::before { content:"";position:absolute;inset:0;z-index:-1;background:var(--content-veil);pointer-events:none }
 .panel.enter, .step.card { animation:panel-in var(--t-med) var(--ease) }
 .panel-head { display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap }
 h1.path, h2 { margin:0;font:700 var(--fs-xl)/1.3 var(--font-mono);color:var(--text-strong) }
 .path-pre { color:var(--accent);font-weight:600 }
-/* F4: ~/cwm/sessions▌ — blinks only with motion on, stops when idle (bg.js) */
 h1.path::after { content:"";display:inline-block;width:.55em;height:1em;margin-left:3px;vertical-align:-.12em;background:var(--accent);opacity:.85;animation:blink 1.06s steps(1) infinite }
 [data-bg="off"] h1.path::after, [data-idle] h1.path::after { animation:none }
 input, textarea { caret-color:var(--accent) }
@@ -328,7 +317,6 @@ input, textarea { caret-color:var(--accent) }
 .card { padding:18px 20px;margin-bottom:18px }
 h3, .card-title { margin:0 0 4px;font:600 var(--fs-lg)/1.3 var(--font-sans);color:var(--text-strong) }
 
-/* --- tables */
 
 table { width:100%;border-collapse:collapse }
 th, td { text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle }
@@ -354,17 +342,14 @@ td.status, th.status { width:1%;white-space:nowrap }
 
 tr.reveal, .check.reveal { animation:row-in 360ms var(--ease) both;animation-delay:calc(var(--i, 0) * 28ms) }
 
-/* sessions (P5): prompt first, day groups, resume on hover/focus */
 .sessions .s-prompt { color:var(--text-strong) }
 .sessions .s-proj { font:var(--fs-md)/1.4 var(--font-mono);color:var(--muted);white-space:nowrap }
 .sessions .s-branch { max-width:220px }
 @media (min-width: 721px) and (max-width: 1100px) {
 	.tab { padding:12px 7px 10px }
 	.tab-pal kbd { display:none }
-	/* the day rows span every column, so ID collapses to 0 instead of display:none */
 	.sessions .c-id, .sessions .s-id { visibility:hidden;padding:0 }
 }
-/* #2: one line per row, fixed columns, the full prompt in the title */
 @media (min-width: 721px) {
 	.sessions { table-layout:fixed }
 	.sessions .c-proj { width:15% }
@@ -372,7 +357,7 @@ tr.reveal, .check.reveal { animation:row-in 360ms var(--ease) both;animation-del
 	.sessions .c-msgs { width:76px }
 	.sessions .c-id { width:104px }
 	.sessions .c-when { width:84px }
-	.sessions .c-act { width:136px }
+	.sessions .c-act { width:144px }
 	.sessions .s-proj, .s-ptext { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 }
 @media (min-width: 721px) and (max-width: 1100px) { .sessions .c-proj { width:20% } .sessions .c-br { width:15% } .sessions .c-id { width:0 } }
@@ -383,7 +368,6 @@ td.actions > .btn, .with-btn { vertical-align:middle }
 .sessions .s-id { font:var(--fs-md)/1.4 var(--font-mono);color:var(--accent-2) }
 .s-row { cursor:default }
 .s-row:focus-visible { outline:2px solid var(--accent-2);outline-offset:-2px }
-/* B4: Resume is visible at rest as a ghost button, solid on hover/focus */
 .s-row .s-resume { background:transparent;border-color:var(--line);color:var(--muted) }
 .s-row:hover .s-resume, .s-row:focus .s-resume, .s-row .s-resume:hover { border-color:var(--line-strong);color:var(--accent);background:var(--accent-soft) }
 .unknown { color:var(--faint) }
@@ -398,7 +382,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 .empty-q { margin:0 0 var(--s3);font:600 var(--fs-base)/1.4 var(--font-mono);color:var(--text-strong) }
 .empty-filter .hint { margin-top:var(--s3) }
 
-/* --- states */
 
 .empty, .error, .notice { padding:32px 18px;text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:var(--fs-md) }
 .empty::before { content:"// ";color:var(--accent) }
@@ -415,7 +398,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 	animation:shimmer 1.3s linear infinite;
 }
 
-/* status pills: a dot + label; warn/fail dots pulse a few times (transform/opacity only) */
 .badge {
 	display:inline-flex;align-items:center;justify-content:center;gap:6px;
 	width:6.2em;padding:3px 0;
@@ -426,11 +408,9 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 .badge-ok { background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb, var(--ok) 35%, transparent) }
 .badge-warn { background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb, var(--warn) 35%, transparent) }
 .badge-fail { background:var(--fail-soft);color:var(--fail);border-color:color-mix(in srgb, var(--fail) 40%, transparent) }
-/* pulses are finite (a few cycles on render) so an idle page draws no frames */
 .badge-warn::before { animation:pulse 1.8s ease-in-out 3 }
 .badge-fail::before { animation:pulse .9s ease-in-out 6 }
 
-/* health: a boot log (D72) */
 .health-sum { display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;font-family:var(--font-mono) }
 .health-sum strong { font-size:var(--fs-lg) }
 .health-sum-warn { background:var(--warn-soft);color:var(--warn) }
@@ -454,7 +434,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 .check-why { color:var(--muted) }
 .check-body>.btn, .toast>.btn { justify-self:start;margin-top:4px }
 .check-why code { background:var(--accent-soft);padding:0 4px;border-radius:var(--r-xs) }
-/* G2/G2a: one fix action per command — [Fixes 3 issues] [$ cmd | Copy] [Run] [  OK  ] */
 .fix { display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s2);margin-top:var(--s2);min-width:0 }
 .fix .cmd { margin-top:0 }
 .fix .btn { min-height:32px }
@@ -480,13 +459,11 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 .kinds .bar { height:10px }
 .kinds .hb-name { display:flex;align-items:center }
 
-/* --- wizard + forms */
 
 .row { display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 }
 .row label, .row .label { min-width:130px;color:var(--muted);font-size:var(--fs-md) }
 .device-id { overflow-wrap:anywhere;background:var(--surface-solid);border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 9px }
 
-/* first run (P6): rail left, step card above a terminal log right */
 .wizard { width:100%;max-width:1240px;margin:0 auto;padding:var(--s5) var(--gap) calc(var(--statusline-h) + var(--s5)) }
 .eyebrow { margin:0 0 6px;font:600 var(--fs-sm)/1 var(--font-mono);color:var(--accent) }
 .wizard h1 { margin-bottom:var(--s2) }
@@ -562,7 +539,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 #wiz-claude { margin:0 0 12px }
 .msg .detail { display:block;margin-top:4px;font-family:var(--font-mono);font-size:var(--fs-sm);overflow-wrap:anywhere;color:var(--muted) }
 
-/* the copyable-command component (D72): [$ command | copy] */
 .cmd {
 	display:flex;align-items:stretch;margin-top:var(--s2);width:fit-content;max-width:min(100%, 640px);min-width:0;
 	background:var(--surface-2);border:1px solid var(--control-line);border-radius:var(--r-sm);overflow:hidden;
@@ -582,7 +558,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 	animation:spin .8s linear infinite;
 }
 
-/* --- toasts */
 
 .toasts {
 	position:fixed;right:18px;bottom:calc(var(--statusline-h) + 14px);z-index:50;
@@ -612,7 +587,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 }
 .toast-close:hover { color:var(--text) }
 
-/* --- footer, dialog */
 
 .statusline {
 	position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--statusline-h);
@@ -622,7 +596,6 @@ tbody tr.day-row:hover { background:none;box-shadow:none }
 }
 .statusline.is-offline { border-top-color:var(--fail) }
 .sl-left, .sl-right { display:flex;align-items:center;min-width:0;height:100% }
-/* chevron segments (clip-path, no Nerd Font): ▶ on the left, ◀ on the right */
 .sl-seg { display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 12px 0 16px;margin-right:-6px;background:var(--surface-2);border:0;color:inherit;font:inherit;
 	clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%) }
 .sl-left .sl-seg:nth-child(even) { background:var(--sl-step) }
@@ -641,14 +614,12 @@ button.sl-seg:hover { color:var(--accent-2) }
 .live[data-mode="sse"], .live[data-mode="poll"] { color:var(--ok) }
 .live[data-mode="sse"] .live-dot, .live[data-mode="poll"] .live-dot { background:var(--ok);box-shadow:var(--glow) }
 .live-dot::after { content:"";position:absolute;inset:0;border-radius:50%;background:inherit;opacity:0 }
-/* one 600 ms glow per incoming event, never a loop: an idle page draws nothing */
 .live.beat .live-dot::after { animation:ping 600ms var(--ease) 1 }
 .live[data-mode="offline"] { color:var(--fail) }
 .live[data-mode="offline"] .live-dot { background:var(--fail) }
 @media (max-width: 1100px) { .sl-lo { display:none } }
 .banner-warn { display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn) }
 
-/* header menu: the controls that do not fit a phone */
 .menu-btn { display:inline-grid }
 .menu {
 	position:absolute;right:var(--gap);top:calc(100% + 4px);z-index:20;display:grid;gap:2px;min-width:220px;
@@ -669,7 +640,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 [aria-pressed="true"] > .toggle-box::after, [aria-checked="true"] > .toggle-box::after { background:var(--accent);transform:translateX(10px) }
 .menu-item.toggle, .menu-item[data-motion-toggle] { justify-content:flex-start }
 
-/* About (D69): neofetch layout + git-log release graph */
 .about {
 	width:min(760px, calc(100vw - 24px));max-height:calc(100vh - 48px);padding:var(--s5);overflow:auto;
 	background:var(--surface-solid);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--shadow);
@@ -708,7 +678,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 	background:var(--surface-solid);border:2px solid var(--magenta);
 }
 .graph-node.is-current::before { background:var(--accent-fill);border-color:var(--accent) }
-/* circle-to-circle connectors; dashed out of "next" */
 .graph-node:not(:last-child)::after { content:"";position:absolute;left:7px;top:24px;bottom:-8px;border-left:2px solid var(--magenta) }
 .graph-node.is-next::before, .graph-node.is-next::after { border-style:dashed;border-color:var(--faint) }
 .graph-node.is-next { color:var(--muted) }
@@ -721,7 +690,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 .about-foot { display:flex;justify-content:flex-end;margin-top:var(--s4) }
 @keyframes kv-in { from { opacity:0;transform:translateX(-4px) } }
 
-/* mobile (< 720 px): bottom bar + "more" sheet (D67) */
 .bottombar { display:none }
 .sheet {
 	margin:auto 0 0;width:100%;max-width:100%;max-height:80vh;padding:var(--s3) 0 calc(var(--s4) + env(safe-area-inset-bottom));
@@ -729,7 +697,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 }
 .sheet::backdrop { background:var(--scrim) }
 .sheet-grip { width:40px;height:4px;margin:0 auto var(--s3);border-radius:2px;background:var(--control-line) }
-/* one 16 px inset; full-bleed 44 px action rows */
 .sheet .menu-label { margin:var(--s3) var(--s4) var(--s2) }
 .sheet-grid { display:grid;grid-template-columns:repeat(auto-fit, minmax(72px, 1fr));gap:var(--s2);margin:0 var(--s4) }
 .sheet-item {
@@ -743,7 +710,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 .sheet .menu-item { min-height:44px;padding:0 var(--s4);border-radius:0;border-top:1px solid var(--line) }
 .sheet .menu-item[data-motion-toggle] { flex-direction:row-reverse;justify-content:space-between }
 
-/* command palette: a shell prompt */
 .palette {
 	width:min(640px, calc(100vw - 24px));margin:12vh auto auto;padding:0;
 	background:var(--surface-solid);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--shadow);
@@ -790,7 +756,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 	background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
 }
 
-/* --- accounts (v0.6.2, D57) */
 
 .badge.pill { width:auto;padding:3px 10px }
 .badge.pill .spinner { width:9px;height:9px;margin:0;border-width:2px }
@@ -850,8 +815,20 @@ button.sl-seg:hover { color:var(--accent-2) }
 .acct-meta-row { display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:var(--fs-md) }
 .acct-meta-label { font:600 var(--fs-sm)/1.9 var(--font-mono);letter-spacing:.02em;color:var(--muted) }
 .acct-meta-value { overflow-wrap:anywhere;color:var(--text) }
+.acct-meta code { white-space:normal;overflow-wrap:anywhere }
+.nw { white-space:nowrap }
 .acct-error { font-size:var(--fs-md) }
 .acct-inline { margin-top:8px }
+.acct-tools, .acct-banner { margin-bottom:var(--s3) }
+.quota { display:grid;gap:6px;justify-items:start }
+.q-row { display:grid;grid-template-columns:92px 1fr;gap:2px 10px;align-items:center;width:100%;font-size:var(--fs-sm) }
+.q-label { font:600 var(--fs-sm)/1.4 var(--font-mono);color:var(--muted) }
+.q-meter { height:6px;border-radius:999px;background:var(--control-line);overflow:hidden }
+.q-meter::after { content:"";display:block;height:100%;width:calc(var(--p) * 1%);background:var(--ok);border-radius:inherit }
+.q-warn::after { background:var(--warn) }
+.q-fail::after { background:var(--fail) }
+.q-text { grid-column:2;color:var(--muted) }
+.quota .msg { width:100%;font-size:var(--fs-sm) }
 .acct-actions { display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line) }
 .add-card .row:last-of-type { margin-bottom:0 }
 
@@ -871,7 +848,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 
 .setup-card .detail { margin:12px 0 0;font:var(--fs-sm)/1.45 var(--font-mono);color:var(--muted);overflow-wrap:anywhere }
 
-/* --- motion */
 
 @keyframes spin { to { transform:rotate(360deg) } }
 @keyframes blink { 50% { opacity:0 } }
@@ -884,7 +860,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 @keyframes toast-out { to { opacity:0;transform:translateX(24px) } }
 
 
-/* --- stats (v0.7.1) */
 
 .seg-text .seg-btn { width:auto;min-width:36px;padding:0 10px;font:600 var(--fs-sm)/1 var(--font-mono) }
 .stats-grid { display:grid;grid-template-columns:minmax(0, 1fr);gap:18px }
@@ -901,7 +876,6 @@ button.sl-seg:hover { color:var(--accent-2) }
 .card-head { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px }
 .card-head h3 { margin:0 }
 .heat-scroll { position:relative;overflow-x:auto;padding:2px 2px 6px }
-/* the grid fills the card: 53 columns of 1fr, square cells, min 9 px, gap 2 px */
 .heat { display:grid;grid-template-columns:30px repeat(53, minmax(9px, 1fr));grid-template-rows:16px;gap:2px;width:100% }
 .heat-mo { grid-row:1;font:500 var(--fs-sm)/16px var(--font-mono);color:var(--muted);white-space:nowrap }
 .heat-wd { grid-column:1;align-self:center;font:500 var(--fs-sm)/1 var(--font-mono);color:var(--muted) }
@@ -940,12 +914,10 @@ button.heat-cell:focus-visible { outline:2px solid var(--accent-2);outline-offse
 .trend-axis { grid-column:2;display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font:500 var(--fs-sm)/1 var(--font-mono) }
 .stats-empty .empty { padding:28px 12px 18px }
 
-/* reduced motion = no animation at all (P0): every element at its end state */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation:none !important;transition:none !important;scroll-behavior:auto !important }
 }
 
-/* --- responsive */
 
 @media (max-width: 860px) {
 	:root { --gap:16px }
@@ -991,7 +963,6 @@ button.heat-cell:focus-visible { outline:2px solid var(--accent-2);outline-offse
 	.done-mark { width:84px;height:84px }
 	.input, .input-wide { width:100% }
 
-	/* tables become stacked cards: every cell carries its column label */
 	.content { overflow-x:visible }
 	table, tbody, tr, td { display:block;width:100% }
 	thead { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0) }
@@ -1011,16 +982,15 @@ button.heat-cell:focus-visible { outline:2px solid var(--accent-2);outline-offse
 	td.lead { font-size:var(--fs-lg) }
 	td.actions { grid-column:1 / -1;justify-content:flex-end;margin-top:4px }
 	td.actions .btn { width:100%;justify-content:center;min-height:44px }
-	/* session cards: prompt, one meta line (project · branch · msgs), resume */
+	td.actions .with-pair { display:flex;width:100% }
+	td.actions .with-pair > .btn { flex:1 }
 	.sessions tbody tr.s-row { display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0 }
 	.sessions tr.s-row > td { order:0;width:auto;min-width:0 }
 	.sessions .s-prompt { flex:1 1 100%;font-size:var(--fs-base) }
 	.sessions .s-proj, .sessions .s-branch, .sessions .s-msgs { flex:0 1 auto;font-size:var(--fs-md);color:var(--muted) }
-	/* C1: a long folder name ellipsizes instead of widening the page */
 	.sessions .s-proj { min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 	.sessions .s-prompt { min-width:0;overflow-wrap:anywhere }
 	.s-ptext, .cont-body .cont-prompt { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere }
-	/* branch: basis 0, ellipsizes first, so the time never wraps */
 	.sessions .s-branch { flex:1 1 0;max-width:max-content }
 	.sessions .s-msgs, .sessions .s-when { flex:none }
 	.sessions .s-proj::after, .sessions .s-branch:not(:empty)::after { content:"·";margin:0 6px;color:var(--faint) }
@@ -1028,7 +998,6 @@ button.heat-cell:focus-visible { outline:2px solid var(--accent-2);outline-offse
 	.sessions .s-msgs:empty, .sessions .is-na { display:none }
 	.sessions .s-id { display:none }
 	.sessions .s-when { margin-left:auto;padding-left:var(--s3);font-size:var(--fs-md) }
-	/* C2: a 44 px trailing icon button on the meta line; the card itself is not a target */
 	.sessions tr.s-row { align-items:center }
 	.sessions tr.s-row > td.actions { flex:none;width:auto;margin:0 0 0 var(--s2) }
 	.sessions td.actions .s-resume { width:44px;height:44px;padding:0;justify-content:center }
@@ -1074,7 +1043,6 @@ button.heat-cell:focus-visible { outline:2px solid var(--accent-2);outline-offse
 	.menu { right:12px }
 }
 
-/* v0.8 settings tab, migration modal (D95) */
 .set-grid { display:grid;gap:0 18px;grid-template-columns:repeat(auto-fit, minmax(min(100%, 460px), 1fr));align-items:start }
 .set-wide { grid-column:1 / -1 }
 .set-grid .card-head { align-items:flex-start;flex-wrap:nowrap;margin-bottom:10px }
@@ -1086,7 +1054,9 @@ label.set-row { cursor:pointer }
 .set-text { display:grid;gap:2px;min-width:0 }
 .set-key { font:600 var(--fs-md) var(--font-mono);color:var(--text-strong) }
 .set-help { color:var(--muted);font:var(--fs-sm)/1.45 var(--font-sans) }
+.set-row.is-na { border-style:dashed;background:transparent }
 .set-row.is-na .set-key { color:var(--muted) }
+.set-row.is-na input { border-color:var(--line) }
 .set-ctl { flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;width:112px;height:32px;color:var(--muted);font:var(--fs-sm) var(--font-mono) }
 .set-sw { display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;border-radius:var(--r-sm);background:none;cursor:pointer }
 .set-tabs { display:grid;grid-template-columns:repeat(auto-fill, minmax(124px, 1fr));gap:0 8px;flex:1 1 100% }
@@ -1101,7 +1071,6 @@ label.set-row { cursor:pointer }
 .mig-log:empty { display:none }
 .conflicts .set-row { flex-wrap:wrap }
 
-/* v0.9 Home (D105): status strip, two summary cards, uncommitted work, Activity */
 .home-grid { display:grid;grid-template-columns:minmax(0, 1fr);gap:18px }
 .home-grid > .card { margin:0 }
 @media (min-width: 1100px) {
@@ -1160,7 +1129,6 @@ label.set-row { cursor:pointer }
 	.cont-item { flex-wrap:wrap }
 }
 
-/* v0.9 U3: Sessions count + sticky day headers, Activity (H), Settings chip */
 .count { flex:none;margin-left:auto;color:var(--muted);font:var(--fs-sm)/1 var(--font-mono);white-space:nowrap }
 .count:empty { display:none }
 .content[data-content="sessions"] { overflow:visible }
@@ -1190,7 +1158,6 @@ label.set-row { cursor:pointer }
 	.heat { grid-template-columns:30px repeat(53, 14px);width:max-content }
 	.day-row th { top:61px }
 	.count { order:3;margin-left:0 }
-	/* one meta line: project, branch, msgs, time, resume, each in its own column */
 	.sessions tbody tr.s-row { display:grid;grid-template-columns:minmax(0, max-content) minmax(0, 1fr) auto auto auto;align-items:center;gap:4px 0 }
 	.sessions tr.s-row > .s-prompt { grid-column:1 / -1 }
 	.sessions tr.s-row > .s-proj { grid-column:1 }
@@ -1204,14 +1171,12 @@ label.set-row { cursor:pointer }
 	.sessions tr.s-row > .s-msgs { padding-left:var(--s2) }
 }
 
-/* v0.9 QA (U6): phone and narrow-card fixes; last in the file so they win over the base rules */
 .check-details summary::before, .cli-details summary::before { content:"▸";margin-right:6px;color:var(--faint) }
 .check-details[open] summary::before, .cli-details[open] summary::before { content:"▾" }
 .check-details summary::-webkit-details-marker, .cli-details summary::-webkit-details-marker { display:none }
 .check-details summary, .cli-details summary { list-style:none }
 .acct-head .acct-state { order:9;flex-basis:100% }
 .fix-where { flex-basis:100% }
-/* v0.9 polish: commands in a list share one width, wrap only between words, hang the "$" */
 .cmd-w { white-space:nowrap }
 .fix .cmd { flex:0 1 640px;width:auto }
 .attn-body .cmd-text, .fix .cmd-text, .launch-warn .cmd-text { display:block;align-self:center;white-space:pre-wrap;overflow-wrap:normal;overflow-x:auto;padding-left:calc(10px + 2ch);text-indent:-2ch }
@@ -1220,7 +1185,6 @@ label.set-row { cursor:pointer }
 .attn-sum { display:flex;align-items:baseline;gap:var(--s2);margin:0 0 var(--s2);color:var(--text);font:600 var(--fs-md)/1.5 var(--font-mono) }
 .sessions .is-untitled-row { font:inherit;color:var(--muted) }
 .untitled-id { display:none }
-/* Activity bottom grid: named areas, no row three-quarters empty */
 @media (min-width: 721px) {
 	.stats-cols { grid-template-columns:repeat(2, minmax(0, 1fr));grid-template-areas:"p m" "p k" "t t" }
 	.stats-cols.has-acct { grid-template-areas:"p m" "p a" "k t" }
@@ -1266,12 +1230,11 @@ label.set-row { cursor:pointer }
 	.kpi-bar-l { flex-basis:100% }
 }
 
-/* launch.claude (D113): ▾ "open with" next to Resume / Start claude, and its Settings row */
-.with-pair { display:inline-flex;align-items:center;gap:4px }
-.with-btn { width:24px;height:28px;font:var(--fs-sm)/1 var(--font-mono);border-radius:var(--r-sm) }
+.with-pair { display:inline-flex;align-items:stretch;gap:4px }
+.with-btn { width:auto;height:auto;min-width:32px;justify-content:center;padding:0;color:var(--text);font:var(--fs-lg)/1 var(--font-mono);border-radius:var(--r-sm) }
 .with-menu { position:fixed;right:auto;min-width:240px;max-width:min(340px, calc(100vw - 16px)) }
 .with-menu .menu-item { display:grid;justify-content:start;gap:2px;padding:6px 10px;line-height:1.3 }
-.with-menu .menu-item[disabled] { color:var(--muted);cursor:default;background:none }
+.with-menu .menu-item[disabled] { color:var(--muted);cursor:not-allowed;background:none }
 .with-why { color:var(--muted);font:var(--fs-sm)/1.35 var(--font-sans) }
 .set-col { flex-direction:column;align-items:stretch }
 .launch-opts { display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:8px;min-width:0 }
@@ -1281,7 +1244,8 @@ label.set-row { cursor:pointer }
 .launch-opt input:focus-visible { outline:2px solid var(--accent);outline-offset:2px }
 .launch-opt.is-na, .launch-opt.is-na * { cursor:not-allowed }
 .launch-opt.is-na .set-key { color:var(--muted);font-weight:400 }
-.launch-opt.is-na input { border-style:dashed }
+.launch-opt.is-na { border-style:dashed;background:transparent }
+.launch-opt.is-na input { border-style:dashed;border-color:var(--line) }
 .launch-opt.is-na input:checked { border-color:var(--warn);background:none;box-shadow:none }
 .launch-why { display:flex;gap:6px;margin-top:4px;color:var(--muted);font-size:var(--fs-sm) }
 .launch-why .boot, .launch-warn .boot { font-size:var(--fs-sm) }
@@ -1289,11 +1253,9 @@ label.set-row { cursor:pointer }
 .launch-warn .cmd { margin:0 }
 @media (max-width: 720px) { .with-btn { display:none } }
 
-/* v0.9.1 F10 Effects: off = plain, subtle = the look without motion, full = all */
 [data-fx="off"] { --glow:none;--accent-glow:transparent }
 [data-fx="off"] .scan { display:none }
 :root:not([data-fx="full"]) h1.path::after, :root:not([data-fx="full"]) .reveal { animation:none }
-/* F6 HUD chrome: corner brackets and a ┌─ strip, Home and Activity cards only */
 :root:not([data-fx="off"]) :is(.home-card, .stats-card) { position:relative }
 :root:not([data-fx="off"]) :is(.home-card, .stats-card)::before, :root:not([data-fx="off"]) :is(.home-card, .stats-card)::after {
 	content:"";position:absolute;width:12px;height:12px;border:0 solid var(--accent-2);pointer-events:none
@@ -1301,13 +1263,10 @@ label.set-row { cursor:pointer }
 :root:not([data-fx="off"]) :is(.home-card, .stats-card)::before { top:-1px;left:-1px;border-width:2px 0 0 2px;border-top-left-radius:var(--r-lg) }
 :root:not([data-fx="off"]) :is(.home-card, .stats-card)::after { right:-1px;bottom:-1px;border-width:0 2px 2px 0;border-bottom-right-radius:var(--r-lg) }
 :root:not([data-fx="off"]) :is(.home-card, .stats-card) .card-title::before { content:"┌─ ";color:var(--accent-2);font-family:var(--font-mono) }
-/* F7 segmented LED meters; the busiest heatmap days glow in the dark */
 :root:not([data-fx="off"]) :is(.bar, .stack) > span { mask-image:repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px) }
 :root:not([data-fx="off"]) .heat-cell { border-radius:1px }
 [data-theme="dark"]:not([data-fx="off"]) .heat-cell[data-l="4"] { box-shadow:0 0 6px var(--accent-glow) }
-/* F9 */
 ::selection { background:var(--accent-fill);color:var(--accent-ink) }
 html { scrollbar-width:thin;scrollbar-color:var(--accent-2) transparent }
-/* F8 boot log */
 .bootlog { position:fixed;left:16px;bottom:48px;z-index:30;margin:0;padding:10px 14px;list-style:none;background:var(--surface-solid);border:1px solid var(--line-strong);border-radius:var(--r-sm);box-shadow:var(--shadow);color:var(--text);font:var(--fs-sm)/1.7 var(--font-mono);pointer-events:none }
 .bootlog li { animation:row-in 160ms var(--ease) both }

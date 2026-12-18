@@ -1,4 +1,4 @@
-FAIL: claude not found. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH — install Claude Code: curl -fsSL https://claude.ai/install.sh | bash
+FAIL: needs Claude Code — this is the first step, not a broken install. The Claude desktop app and the VS Code extension do not put `claude` on PATH. cwm looked on PATH. Install it, or open Claude Code once from VS Code or the Claude desktop app, then run cwm doctor again. Install: curl -fsSL https://claude.ai/install.sh | bash
 FAIL: workspace dir missing (<ROOT>/workspace) — run `cwm init` or pair Syncthing so the folder is restored
 ok:   isolated mode: cwm-launched sessions read <ROOT>/workspace through CLAUDE_CONFIG_DIR; plain claude keeps ~/.claude
       workspace root: <ROOT>/workspace

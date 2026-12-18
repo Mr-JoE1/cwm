@@ -101,7 +101,7 @@ var commands = []*command{
 	{name: "sessions", args: "[project] [--pick [N]] [--limit K] [--json] | resume <id> [--dry-run] | mirror", short: "list and resume workspace sessions (resume follows a session across devices)"},
 	{name: "wip", args: "[status] | dirty [--json]", short: "run the WIP auto-push now; 'wip status' lists sync branches, 'wip dirty' lists repos with uncommitted work", stage: 'B'},
 	{name: "doctor", args: "[--net] [--json] [--fix]", short: "run workspace health checks (--net adds an SSH probe, --fix runs one maintenance pass first)", stage: 'B'},
-	{name: "account", args: "add|login|list|use|remove", short: "manage claude accounts", stage: 'C'},
+	{name: "account", args: "add|login|list|use|remove|quota", short: "manage claude accounts", stage: 'C'},
 	{name: "mcp", args: "add|list|remove", short: "manage workspace mcp.json servers", stage: 'C'},
 	{name: "hook", args: "session-start|session-end", short: "hook entry points (wired from settings.json)", stage: 'B'},
 	{name: "pair", args: "[--start] [<device-id> [name] [--address tcp://host:22000]]", short: "pair this workspace with another device (syncthing)"},

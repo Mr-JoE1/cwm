@@ -19,6 +19,43 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of cwm is this about?
+      options:
+        - Sync
+        - Accounts & login
+        - Desktop app
+        - Windows-specific
+        - Dashboard
+        - Install & update
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+        - WSL
+    validations:
+      required: true
+
+  - type: input
+    id: claude_version
+    attributes:
+      label: Claude Code version (claude --version)
+      placeholder: "2.1.0 (Claude Code)"
+    validations:
+      required: false
+
   - type: textarea
     id: debug
     attributes:

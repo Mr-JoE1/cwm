@@ -241,3 +241,39 @@ func TestLaunchClaudeSetting(t *testing.T) {
 		t.Errorf("a config without [launch] = %q, %v", old.Launch.Claude, err)
 	}
 }
+
+func TestQuotaCheckSetting(t *testing.T) {
+	c := Default()
+	if got, _ := c.Get("features.quota_check"); got != QuotaCheckManual {
+		t.Errorf("default = %q", got)
+	}
+	for _, v := range []string{"manual", "auto", "off"} {
+		if err := c.Set("features.quota_check", v); err != nil {
+			t.Errorf("set %q: %v", v, err)
+		}
+		if got, _ := c.Get("features.quota_check"); got != v {
+			t.Errorf("get after set %q = %q", v, got)
+		}
+		if _, err := parse("[features]\nquota_check = \"" + v + "\"\n"); err != nil {
+			t.Errorf("load %q: %v", v, err)
+		}
+	}
+	for _, v := range []string{"on", "yes", "AUTO", "never", ""} {
+		before, _ := c.Get("features.quota_check")
+		if err := c.Set("features.quota_check", v); err == nil {
+			t.Errorf("set %q accepted", v)
+		}
+		if after, _ := c.Get("features.quota_check"); after != before {
+			t.Errorf("rejected set %q changed the value", v)
+		}
+		if v == "" {
+			continue
+		}
+		if _, err := parse("[features]\nquota_check = \"" + v + "\"\n"); err == nil {
+			t.Errorf("load %q accepted", v)
+		}
+	}
+	if cfg, err := parse("[features]\nhooks = true\n"); err != nil || cfg.Features.QuotaCheck != QuotaCheckManual {
+		t.Errorf("absent key: %v %+v", err, cfg)
+	}
+}

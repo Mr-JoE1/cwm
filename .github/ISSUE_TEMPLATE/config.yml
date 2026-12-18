@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 💬 Ask a question
+    url: https://github.com/Mr-JoE1/cwm/discussions/categories/q-a
+    about: Setup help, how-do-I questions and ideas — answered in Discussions.
   - name: 🩺 Troubleshooting guide
     url: https://github.com/Mr-JoE1/cwm/wiki/Troubleshooting
     about: Every `cwm doctor` check explained, plus fixes for common install, dashboard, sync and session problems.

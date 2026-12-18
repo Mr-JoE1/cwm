@@ -30,6 +30,7 @@ import (
 	"github.com/Mr-JoE1/cwm/internal/config"
 	"github.com/Mr-JoE1/cwm/internal/desktopapp"
 	"github.com/Mr-JoE1/cwm/internal/doctor"
+	"github.com/Mr-JoE1/cwm/internal/quota"
 	"github.com/Mr-JoE1/cwm/internal/service"
 	"github.com/Mr-JoE1/cwm/internal/status"
 	"github.com/Mr-JoE1/cwm/internal/storage"
@@ -197,6 +198,7 @@ func (src Sources) sections(now time.Time) []Section {
 		{"syncthing", src.syncSection()},
 		{"doctor", src.doctorSection()},
 		{"desktop app", src.desktopSection()},
+		{"quota", src.quotaSection()},
 		{"logs", src.logsSection()},
 		{"recent API errors", src.apiErrorsSection()},
 	}
@@ -484,6 +486,36 @@ func (src Sources) doctorSection() string {
 	var b bytes.Buffer
 	doctor.Render(&b, src.Doctor())
 	return b.String()
+}
+
+// quotaSection lists the cached quota per account (D129): no network, no
+// token, no e-mail.
+func (src Sources) quotaSection() string {
+	if src.Layout == nil {
+		return "not available"
+	}
+	c := quota.LoadCache(src.Layout)
+	names := make([]string, 0, len(c.Accounts))
+	for n := range c.Accounts {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	var b strings.Builder
+	for _, n := range names {
+		r := c.Accounts[n]
+		fmt.Fprintf(&b, "%s: %s, plan %s, 5-hour %s, weekly %s, checked %s\n", n, r.Status,
+			orUnknown(r.Plan), quotaPct(r, "five_hour"), quotaPct(r, "seven_day"), r.FetchedAt.UTC().Format(time.RFC3339))
+	}
+	return b.String()
+}
+
+func quotaPct(r quota.Result, key string) string {
+	for _, w := range r.Windows {
+		if w.Key == key && w.HasPercent {
+			return fmt.Sprintf("%.0f%%", w.UsedPercent)
+		}
+	}
+	return "n/a"
 }
 
 // uuidRe matches a uuid; the desktop section shows none (D125).

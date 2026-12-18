@@ -18,16 +18,21 @@ import (
 
 func cmdAccount(e *Env, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: cwm account add|login|list|use|remove")
+		return fmt.Errorf("usage: cwm account add|login|list|use|remove|quota")
 	}
 	action, rest := args[0], args[1:]
 
-	var asJSON, yes, dryRun, deleteDir bool
+	var asJSON, yes, dryRun, deleteDir, force bool
 	var pos []string
 	for _, a := range rest {
 		switch a {
 		case "--json":
 			asJSON = true
+		case "--force":
+			if action != "quota" {
+				return fmt.Errorf("unknown account %s flag %q", action, a)
+			}
+			force = true
 		case "--yes", "-y":
 			yes = true
 		case "--dry-run":
@@ -109,6 +114,12 @@ func cmdAccount(e *Env, args []string) error {
 			return fmt.Errorf("usage: cwm account list [--json]")
 		}
 		return accounts.List(cfg, layout, asJSON, e.Stdout)
+
+	case "quota":
+		if len(pos) > 1 {
+			return fmt.Errorf("usage: cwm account quota [name] [--json] [--force]")
+		}
+		return e.accountQuota(layout, cfg, pos, asJSON, force)
 
 	case "use":
 		if len(pos) != 1 {
@@ -203,7 +214,7 @@ func cmdAccount(e *Env, args []string) error {
 		return nil
 
 	default:
-		return fmt.Errorf("unknown account action %q (want add, login, list, use or remove)", action)
+		return fmt.Errorf("unknown account action %q (want add, login, list, use, remove or quota)", action)
 	}
 }
 

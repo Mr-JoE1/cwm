@@ -40,6 +40,7 @@ import (
 	"github.com/Mr-JoE1/cwm/internal/debugbundle"
 	"github.com/Mr-JoE1/cwm/internal/gui/term"
 	"github.com/Mr-JoE1/cwm/internal/migrate"
+	"github.com/Mr-JoE1/cwm/internal/quota"
 	"github.com/Mr-JoE1/cwm/internal/stats"
 	"github.com/Mr-JoE1/cwm/internal/status"
 	"github.com/Mr-JoE1/cwm/internal/storage"
@@ -141,6 +142,10 @@ type Options struct {
 	// with the tick loop; a migration (the dashboard's, or `cwm migrate`
 	// through /api/agent/pause) holds it. nil = a private one.
 	Pauser *agent.Pauser
+
+	// Quota is the quota fetcher (D129); the zero value talks to
+	// api.anthropic.com. Tests point it at httptest.
+	Quota quota.Fetcher
 }
 
 // Server is the dashboard http.Handler bound to one port and one token.
@@ -178,6 +183,11 @@ type Server struct {
 	update updateState
 	// migration is the dashboard's mode-change job (D95).
 	migration migrationJob
+	// quotaMu serialises quota refreshes; quotaAutoMu guards quotaAuto,
+	// the last auto refresh (never held across the network).
+	quotaMu     sync.Mutex
+	quotaAutoMu sync.Mutex
+	quotaAuto   time.Time
 	// doctorGen counts dashboard fixes (D110, Snapshot.Doctor).
 	doctorGen atomic.Int64
 }
@@ -490,6 +500,8 @@ func (s *Server) routes() map[string]route {
 		"/api/migrate/apply":        {post: s.apiMigrateApply},
 		"/api/accounts/run":         {post: s.apiAccountsRun},
 		"/api/launchers":            {get: s.apiLaunchers},
+		"/api/quota":                {get: s.apiQuota},
+		"/api/quota/refresh":        {post: s.apiQuotaRefresh},
 	}
 }
 
