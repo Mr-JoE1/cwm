@@ -1211,7 +1211,7 @@
 	function metaLine(label, value, title) {
 		return el("div", { class: "acct-meta-row" }, [
 			el("span", { class: "acct-meta-label", text: label }),
-			el("span", { class: "acct-meta-value", title: title || "", text: value }),
+			el("span", { class: "acct-meta-value", title: title || "", text: typeof value === "string" ? value : null }, typeof value === "string" ? null : value),
 		]);
 	}
 
@@ -1324,7 +1324,7 @@
 			metaLine("Login", a.email ? a.email + ((qRes(a.name) || {}).plan || a.plan ? " · " + ((qRes(a.name) || {}).plan || a.plan) : "") : "none recorded"),
 			metaLine("Last login", lastLoginText(a, st), a.last_login),
 			metaLine("Last used", a.last_used ? relTime(a.last_used) : "not launched yet", a.last_used),
-			metaLine("Runs", a.is_default ? "in the workspace root (plain claude uses it)" : "in parallel: cwm run --account " + a.name),
+			metaLine("Runs", a.is_default ? "in the workspace root (plain claude uses it)" : ["in parallel: ", el("code", { text: "cwm run --account " + a.name })]),
 		]);
 		const children = [head, meta, quotaBlock(a)];
 		if (st === "failed" || (st === "in_progress" && a.login_error)) {
