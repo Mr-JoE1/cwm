@@ -815,7 +815,7 @@ button.sl-seg:hover { color:var(--accent-2) }
 .acct-meta-row { display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:var(--fs-md) }
 .acct-meta-label { font:600 var(--fs-sm)/1.9 var(--font-mono);letter-spacing:.02em;color:var(--muted) }
 .acct-meta-value { overflow-wrap:anywhere;color:var(--text) }
-.acct-meta code { display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere }
+@media (max-width: 520px) { .acct-meta code { white-space:normal;overflow-wrap:anywhere } }
 .acct-error { font-size:var(--fs-md) }
 .acct-inline { margin-top:8px }
 .acct-tools, .acct-banner { margin-bottom:var(--s3) }
