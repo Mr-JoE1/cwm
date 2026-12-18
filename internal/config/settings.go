@@ -312,7 +312,7 @@ func Keys() []KeyInfo {
 		KeyInfo{Name: "features.quota_check", Kind: KindEnum, Choices: []string{QuotaCheckManual, QuotaCheckAuto, QuotaCheckOff}, Default: QuotaCheckManual, Help: "Check plan limits on api.anthropic.com with each account's own login. Manual = only when you press Check."},
 		KeyInfo{Name: "features.path_mirror", Kind: KindBool, Default: "true", Help: "capture mode: copy sessions from other devices under this machine's folder for the same repo, so plain claude --resume finds them"},
 		KeyInfo{Name: "features.desktop_session_share", Kind: KindBool, Default: "true", Help: "list every account's Claude-app Code-tab sessions under the account the app is signed in to (add-only; index entries only)"},
-		KeyInfo{Name: "display.hidden_tabs", Kind: KindList, Choices: tabsExceptSettings(), Default: "", Help: "tabs the dashboard hides (a comma-separated list from the CLI)"},
+		KeyInfo{Name: "display.hidden_tabs", Kind: KindList, Choices: tabsExceptSettings(), Default: "", Help: "tabs the dashboard shows — switch one off to hide it (CLI: a comma-separated list of hidden tabs)"},
 		KeyInfo{Name: "display.default_tab", Kind: KindEnum, Choices: Tabs, Default: "home", Help: "the tab the dashboard opens on"},
 		KeyInfo{Name: "display.home_activity", Kind: KindBool, Default: "true", Help: "show the Activity section (sessions, tokens, heatmap) on Home"},
 		KeyInfo{Name: "launch.claude", Kind: KindEnum, Choices: LaunchChoices, Default: LaunchAuto, Help: "which Claude Resume and Start open: auto (the claude doctor picks, in a terminal), cli (a standalone install only), vscode (the editor's Claude Code tab), desktop (the Claude app)"},
