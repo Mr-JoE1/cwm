@@ -489,7 +489,7 @@
 		btn.title = "Resume this session";
 		btn.setAttribute("aria-label", "Resume session " + s.id.slice(0, 8) + " of " + projectLabel(s.project).text);
 		btn.addEventListener("click", () => resumeSession(s, btn));
-		return el("td", { class: "actions" }, [btn, withBtn(btn, (w) => resumeSession(s, btn, w), "-1")]);
+		return el("td", { class: "actions" }, [el("span", { class: "with-pair" }, [btn, withBtn(btn, (w) => resumeSession(s, btn, w), "-1")])]);
 	}
 
 	async function resumeSession(s, btn, w) {
@@ -1324,7 +1324,7 @@
 			metaLine("Login", a.email ? a.email + ((qRes(a.name) || {}).plan || a.plan ? " · " + ((qRes(a.name) || {}).plan || a.plan) : "") : "none recorded"),
 			metaLine("Last login", lastLoginText(a, st), a.last_login),
 			metaLine("Last used", a.last_used ? relTime(a.last_used) : "not launched yet", a.last_used),
-			metaLine("Runs", a.is_default ? "in the workspace root (plain claude uses it)" : ["in parallel: ", el("code", { text: "cwm run --account " + a.name })]),
+			metaLine("Runs", a.is_default ? "in the workspace root (plain claude uses it)" : ["in parallel: ", el("code", {}, ["cwm run ", el("span", { class: "nw", text: "--account" }), " " + a.name])]),
 		]);
 		const children = [head, meta, quotaBlock(a)];
 		if (st === "failed" || (st === "in_progress" && a.login_error)) {
